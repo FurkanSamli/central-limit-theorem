@@ -17,7 +17,7 @@ I built this while working as a student tutor for a Probability and Statistics c
 
 ### Extras
 
-7. **Draw your own.** Draw any distribution with the mouse and watch the exact distribution of its mean turn into a bell as *n* grows.
+7. **Draw your own.** Draw any distribution with the mouse and pick *n*. Each trial draws *n* values from it and drops their mean into a histogram, like a ball in the Galton board, until the bell appears.
 8. **When it fails.** A laser pointer at a random angle hits a wall at a Cauchy-distributed position. Its variance is infinite, so the theorem does not apply: the running mean never settles, and the mean of 1,000 hits is spread exactly as widely as a single hit.
 
 ## Using it in class
@@ -30,8 +30,41 @@ I built this while working as a student tutor for a Probability and Statistics c
 | F | fullscreen |
 | 1–8 | jump to a step |
 
-There is a dark mode (default) and a light mode for bright projectors. The site also works offline: download `index.html` and open it in a browser.
+There is a dark mode (default) and a light mode for bright projectors.
+
+**Offline:** download [`dist/central-limit-theorem.html`](dist/central-limit-theorem.html) and open it in a browser. It is the whole site in one file.
 
 ## How it is built
 
-A single self-contained `index.html`: plain JavaScript and the Canvas API, MathML for the formulas, no build step and no dependencies.
+Plain JavaScript (ES modules) and the Canvas API, MathML for the formulas. No framework, no dependencies, no build step for the site itself.
+
+```
+index.html                 page markup and the text panel of every step
+css/style.css              layout, colours, controls
+js/main.js                 navigation, keyboard, pointer routing, animation loop
+js/ui.js                   helpers for buttons and segmented controls
+js/core/math.js            normal density and CDF, easing, random numbers, convolution
+js/core/theme.js           dark and light palettes
+js/core/canvas.js          shared canvas and drawing helpers (text, axes, plots, layout)
+js/core/distributions.js   the five example random variables
+js/machines.js             the animated machines (die, coin, spinner, clock, pendulum)
+js/scenes/*.js             one file per step: galton, five-machines, averaging,
+                           running-means, any-shape, theorem, draw-your-own, when-it-fails
+tools/build_standalone.py  bundles everything into dist/central-limit-theorem.html
+```
+
+Each scene module exports one object with `init`, `update(dt)`, `draw`, `toggle` and `reset`, and `js/main.js` switches between them.
+
+### Run it locally
+
+ES modules need a web server, so opening `index.html` directly from disk does not work:
+
+```
+python3 -m http.server
+```
+
+Then open http://localhost:8000. After changing the code, rebuild the offline file with `python3 tools/build_standalone.py`.
+
+## License
+
+[MIT](LICENSE)
