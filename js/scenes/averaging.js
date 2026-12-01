@@ -1,7 +1,7 @@
 // Step 3: draw n values, take the mean, repeat; the histogram of means becomes a bell.
 import { card, circle, ctx, H, mapper, muMark, polyFn, rr, tw, txt, W, xAxis, xbar } from '../core/canvas.js';
 import { binSpec, DISTS, fmtVal } from '../core/distributions.js';
-import { clamp, dnorm, ease, fastTrials, fmtInt, lerp, R, RM, sub } from '../core/math.js';
+import { clamp, dnorm, ease, fastTrials, fmtInt, lerp, R, RM, sub, subSteps } from '../core/math.js';
 import { C } from '../core/theme.js';
 import { drawMachine, mIdle, mInstant, mStart, mUpdate, newMachine, valueLabel } from '../machines.js';
 import { click, fillMachineSeg, seg, speedSlider, tog } from '../ui.js';
@@ -64,15 +64,25 @@ function aFast(dt) {
 }
 function aUpdate(dt) {
   A.geo = aGeo();
-  dt *= A.spd;
-  const d = DISTS[A.di];
   A.ymax += (aTargetY() - A.ymax) * Math.min(1, dt * 5);
   A.flash = Math.max(0, A.flash - dt * 1.6);
   if (A.mode === 'pause') { A.m.ampT = 0; mIdle(A.m, dt); return; }
+  if (A.mode === 'fast') { A.m.ampT = 1; mUpdate(A.m, dt); aFast(dt); return; }
+  subSteps(dt * A.spd, aStep);
+}
+// rough length of one animated trial at 1x, used to scale the speed slider
+function aTrialTime() {
+  const n = A.n, d = DISTS[A.di];
+  const draws = n <= 6 ? n * ((d.id === 'wait' ? 0.5 : d.id === 'spin' ? 0.6 : 0.45) + 0.1) : n * Math.min(0.09, 1.8 / n) + 0.32;
+  return draws + 0.7 + (n <= 8 ? 1.0 : 0.6) + 0.55 + 0.3;
+}
+// highest speed: a little faster than Fast mode (about 480 means per second)
+const aMaxSpeed = () => 480 * aTrialTime();
+function aStep(dt) {
+  const d = DISTS[A.di];
   A.m.ampT = 1;
   mUpdate(A.m, dt);
   for (const tk of A.tokens) tk.t = Math.min(1, tk.t + dt / 0.32);
-  if (A.mode === 'fast') { aFast(dt); return; }
   if (A.phase === 'idle') aStartTrial();
   A.t += dt;
   if (A.phase === 'draw') {
@@ -220,14 +230,14 @@ export const averagingScene = {
   hash: 'average',
   init() {
     fillMachineSeg('a-m');
-    seg('a-m', v => { A.di = +v; aReset(); });
-    seg('a-n', v => { A.n = +v; aReset(); });
+    const refreshSpeed = speedSlider('a-sp', aMaxSpeed, v => { A.spd = v; });
+    seg('a-m', v => { A.di = +v; aReset(); refreshSpeed(); });
+    seg('a-n', v => { A.n = +v; aReset(); refreshSpeed(); });
     const setMode = seg('a-mode', v => { if (v === 'fast' || A.mode === 'fast') { A.tokens = []; A.vals = []; A.phase = 'idle'; A.fastT = 0; } A.mode = v; });
     setMode(A.mode);
     aSyncMode = () => setMode(A.mode);
     tog('a-norm', false, v => { A.showN = v; });
     click('a-reset', () => aReset());
-    speedSlider('a-sp', v => { A.spd = v; });
     aReset();
   },
   update: aUpdate, draw: aDraw,

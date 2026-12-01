@@ -41,7 +41,7 @@
  <div class="ctrl">
   <div class="row"><button id="g-stream" aria-pressed="false">Pause</button><button id="g-fill">+500 balls</button><button id="g-reset">Reset</button></div>
   <div><div class="lab"><span>Rows of pegs <i>n</i></span><output id="g-rows-o">12</output></div><input type="range" id="g-rows" min="4" max="24" step="1" value="12" aria-label="Rows of pegs"></div>
-  <div><div class="lab"><span>Speed</span><output id="g-sp-o">1×</output></div><input type="range" id="g-sp" min="0.25" max="4" step="0.25" value="1" aria-label="Speed"></div>
+  <div><div class="lab"><span>Speed</span><output id="g-sp-o">1×</output></div><input type="range" id="g-sp" min="0" max="1000" step="1" value="200" aria-label="Speed"></div>
   <div class="row"><button id="g-norm" aria-pressed="false">Show normal curve</button></div>
  </div>
 </section>
@@ -54,7 +54,7 @@
  <div class="ctrl">
   <div class="row"><button id="m-run" aria-pressed="false">Pause</button><button id="m-reset">Reset</button></div>
   <div><div class="lab"><span>Speed</span></div><div class="seg" id="m-speed"><button data-v="0" aria-pressed="true">Animated</button><button data-v="2">Fast</button></div></div>
-  <div><div class="lab"><span>Speed</span><output id="m-sp-o">1×</output></div><input type="range" id="m-sp" min="0.25" max="4" step="0.25" value="1" aria-label="Speed"></div>
+  <div><div class="lab"><span>Speed</span><output id="m-sp-o">1×</output></div><input type="range" id="m-sp" min="0" max="1000" step="1" value="200" aria-label="Speed"></div>
  </div>
  <p class="note">Pendulum: a photo at a random moment. The bob is slow near the turning points, so it is caught there most often.</p>
 </section>
@@ -68,7 +68,7 @@
   <div><div class="lab"><span>Machine</span></div><div class="seg" id="a-m"></div></div>
   <div><div class="lab"><span>Draws per mean <i>n</i></span></div><div class="seg" id="a-n"><button data-v="1">1</button><button data-v="2">2</button><button data-v="5" aria-pressed="true">5</button><button data-v="10">10</button><button data-v="30">30</button><button data-v="100">100</button></div></div>
   <div class="row"><div class="seg" id="a-mode"><button data-v="play" aria-pressed="true">Play</button><button data-v="pause">Pause</button><button data-v="fast">Fast</button></div><button id="a-norm" aria-pressed="false">Normal curve</button><button id="a-reset">Reset</button></div>
-  <div><div class="lab"><span>Speed</span><output id="a-sp-o">1×</output></div><input type="range" id="a-sp" min="0.25" max="4" step="0.25" value="1" aria-label="Speed"></div>
+  <div><div class="lab"><span>Speed</span><output id="a-sp-o">1×</output></div><input type="range" id="a-sp" min="0" max="1000" step="1" value="200" aria-label="Speed"></div>
  </div>
  <div class="key">
   <span><i class="sw" style="background:var(--teal)"></i>histogram of the means</span>
@@ -119,14 +119,14 @@
 <section class="sc" data-s="6" hidden>
  <p class="step">Extra 1 of 2</p>
  <h2>Draw your own</h2>
- <p>Draw any distribution, as strange as you like: discrete (bars on the values 0 to 19) or continuous (a density curve on 0 to 20).</p>
+ <p>Draw any distribution, as strange as you like: discrete (bars on the values −10 to 10) or continuous (a density curve on −10 to 10).</p>
  <p>Then pick <i>n</i>. Each trial draws <i>n</i> values from your distribution and drops their mean into the histogram below, like a ball in the Galton board.</p>
  <div class="ctrl">
   <div><div class="lab"><span>Kind</span></div><div class="seg" id="d-kind"><button data-v="disc" aria-pressed="true">Discrete</button><button data-v="cont">Continuous</button></div></div>
   <div><div class="lab"><span>Start from</span></div><div class="seg" id="d-preset"><button data-v="humps" aria-pressed="true">Two humps</button><button data-v="skew">Skewed</button><button data-v="u">U-shape</button><button data-v="wild">Wild</button></div></div>
   <div><div class="lab"><span>Draws per mean <i>n</i></span></div><div class="seg" id="d-n"><button data-v="1">1</button><button data-v="2">2</button><button data-v="5" aria-pressed="true">5</button><button data-v="10">10</button><button data-v="30">30</button></div></div>
   <div class="row"><div class="seg" id="d-mode"><button data-v="play" aria-pressed="true">Play</button><button data-v="pause">Pause</button><button data-v="fast">Fast</button></div><button id="d-norm" aria-pressed="false">Normal curve</button></div>
-  <div><div class="lab"><span>Speed</span><output id="d-sp-o">1×</output></div><input type="range" id="d-sp" min="0.25" max="4" step="0.25" value="1" aria-label="Speed"></div>
+  <div><div class="lab"><span>Speed</span><output id="d-sp-o">1×</output></div><input type="range" id="d-sp" min="0" max="1000" step="1" value="200" aria-label="Speed"></div>
   <div class="row"><button id="d-clear">Clear</button><button id="d-reset">Reset</button></div>
  </div>
 </section>

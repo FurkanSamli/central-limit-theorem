@@ -143,7 +143,7 @@ export const galtonScene = {
     click('g-reset', () => gReset());
     $('g-rows').addEventListener('input', e => { G.rows = +e.target.value; $('g-rows-o').textContent = G.rows; gReset(); });
     tog('g-norm', false, v => { G.showNorm = v; }, ['Hide normal curve', 'Show normal curve']);
-    speedSlider('g-sp', v => { G.speed = v; });
+    speedSlider('g-sp', () => 32, v => { G.speed = v; });
   },
   update: gUpdate, draw: gDraw,
   toggle() { G.stream = !G.stream; this.sync(); },

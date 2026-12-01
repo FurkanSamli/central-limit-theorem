@@ -104,7 +104,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
  <div class="ctrl">
   <div class="row"><button id="g-stream" aria-pressed="false">Pause</button><button id="g-fill">+500 balls</button><button id="g-reset">Reset</button></div>
   <div><div class="lab"><span>Rows of pegs <i>n</i></span><output id="g-rows-o">12</output></div><input type="range" id="g-rows" min="4" max="24" step="1" value="12" aria-label="Rows of pegs"></div>
-  <div><div class="lab"><span>Speed</span><output id="g-sp-o">1×</output></div><input type="range" id="g-sp" min="0.25" max="4" step="0.25" value="1" aria-label="Speed"></div>
+  <div><div class="lab"><span>Speed</span><output id="g-sp-o">1×</output></div><input type="range" id="g-sp" min="0" max="1000" step="1" value="200" aria-label="Speed"></div>
   <div class="row"><button id="g-norm" aria-pressed="false">Show normal curve</button></div>
  </div>
 </section>
@@ -117,7 +117,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
  <div class="ctrl">
   <div class="row"><button id="m-run" aria-pressed="false">Pause</button><button id="m-reset">Reset</button></div>
   <div><div class="lab"><span>Speed</span></div><div class="seg" id="m-speed"><button data-v="0" aria-pressed="true">Animated</button><button data-v="2">Fast</button></div></div>
-  <div><div class="lab"><span>Speed</span><output id="m-sp-o">1×</output></div><input type="range" id="m-sp" min="0.25" max="4" step="0.25" value="1" aria-label="Speed"></div>
+  <div><div class="lab"><span>Speed</span><output id="m-sp-o">1×</output></div><input type="range" id="m-sp" min="0" max="1000" step="1" value="200" aria-label="Speed"></div>
  </div>
  <p class="note">Pendulum: a photo at a random moment. The bob is slow near the turning points, so it is caught there most often.</p>
 </section>
@@ -131,7 +131,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
   <div><div class="lab"><span>Machine</span></div><div class="seg" id="a-m"></div></div>
   <div><div class="lab"><span>Draws per mean <i>n</i></span></div><div class="seg" id="a-n"><button data-v="1">1</button><button data-v="2">2</button><button data-v="5" aria-pressed="true">5</button><button data-v="10">10</button><button data-v="30">30</button><button data-v="100">100</button></div></div>
   <div class="row"><div class="seg" id="a-mode"><button data-v="play" aria-pressed="true">Play</button><button data-v="pause">Pause</button><button data-v="fast">Fast</button></div><button id="a-norm" aria-pressed="false">Normal curve</button><button id="a-reset">Reset</button></div>
-  <div><div class="lab"><span>Speed</span><output id="a-sp-o">1×</output></div><input type="range" id="a-sp" min="0.25" max="4" step="0.25" value="1" aria-label="Speed"></div>
+  <div><div class="lab"><span>Speed</span><output id="a-sp-o">1×</output></div><input type="range" id="a-sp" min="0" max="1000" step="1" value="200" aria-label="Speed"></div>
  </div>
  <div class="key">
   <span><i class="sw" style="background:var(--teal)"></i>histogram of the means</span>
@@ -182,14 +182,14 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
 <section class="sc" data-s="6" hidden>
  <p class="step">Extra 1 of 2</p>
  <h2>Draw your own</h2>
- <p>Draw any distribution, as strange as you like: discrete (bars on the values 0 to 19) or continuous (a density curve on 0 to 20).</p>
+ <p>Draw any distribution, as strange as you like: discrete (bars on the values −10 to 10) or continuous (a density curve on −10 to 10).</p>
  <p>Then pick <i>n</i>. Each trial draws <i>n</i> values from your distribution and drops their mean into the histogram below, like a ball in the Galton board.</p>
  <div class="ctrl">
   <div><div class="lab"><span>Kind</span></div><div class="seg" id="d-kind"><button data-v="disc" aria-pressed="true">Discrete</button><button data-v="cont">Continuous</button></div></div>
   <div><div class="lab"><span>Start from</span></div><div class="seg" id="d-preset"><button data-v="humps" aria-pressed="true">Two humps</button><button data-v="skew">Skewed</button><button data-v="u">U-shape</button><button data-v="wild">Wild</button></div></div>
   <div><div class="lab"><span>Draws per mean <i>n</i></span></div><div class="seg" id="d-n"><button data-v="1">1</button><button data-v="2">2</button><button data-v="5" aria-pressed="true">5</button><button data-v="10">10</button><button data-v="30">30</button></div></div>
   <div class="row"><div class="seg" id="d-mode"><button data-v="play" aria-pressed="true">Play</button><button data-v="pause">Pause</button><button data-v="fast">Fast</button></div><button id="d-norm" aria-pressed="false">Normal curve</button></div>
-  <div><div class="lab"><span>Speed</span><output id="d-sp-o">1×</output></div><input type="range" id="d-sp" min="0.25" max="4" step="0.25" value="1" aria-label="Speed"></div>
+  <div><div class="lab"><span>Speed</span><output id="d-sp-o">1×</output></div><input type="range" id="d-sp" min="0" max="1000" step="1" value="200" aria-label="Speed"></div>
   <div class="row"><button id="d-clear">Clear</button><button id="d-reset">Reset</button></div>
  </div>
 </section>
@@ -244,6 +244,8 @@ function fastTrials(st, dt) {
   const k = Math.floor(st.fastAcc); st.fastAcc -= k;
   return k;
 }
+// run fn in small time steps so a sped-up animation still passes through every state
+function subSteps(dt, fn) { let left = dt, k = 0; while (left > 1e-9 && k < 1500) { const h = Math.min(0.05, left); fn(h); left -= h; k++; } }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
 // discrete convolution: the pmf of a sum of two independent lattice variables
@@ -320,11 +322,15 @@ function pp(id, get, set) {
 }
 
 // speed slider: multiplies how fast a step runs
-function speedSlider(id, set) {
+// log scale from 0.25x to maxSpeed(), so both slow motion and very fast runs are reachable
+function speedSlider(id, maxSpeed, set) {
   const el = $(id), out = $(id + '-o');
-  const apply = () => { const v = +el.value; set(v); out.textContent = v + '×'; };
+  const span = () => Math.log(maxSpeed() / 0.25);
+  const apply = () => { const v = 0.25 * Math.exp(+el.value / 1000 * span()); set(v); out.textContent = (v < 10 ? +v.toFixed(2) : Math.round(v)) + '×'; };
+  el.value = String(Math.round(1000 * Math.log(4) / span()));
   el.addEventListener('input', apply);
   apply();
+  return apply;
 }
 
 // ---- js/core/theme.js ----
@@ -642,7 +648,7 @@ const galtonScene = {
     click('g-reset', () => gReset());
     $('g-rows').addEventListener('input', e => { G.rows = +e.target.value; $('g-rows-o').textContent = G.rows; gReset(); });
     tog('g-norm', false, v => { G.showNorm = v; }, ['Hide normal curve', 'Show normal curve']);
-    speedSlider('g-sp', v => { G.speed = v; });
+    speedSlider('g-sp', () => 32, v => { G.speed = v; });
   },
   update: gUpdate, draw: gDraw,
   toggle() { G.stream = !G.stream; this.sync(); },
@@ -848,22 +854,33 @@ function m2Record(i, v) {
 }
 function slowDur(d, v) { return d.id === 'die' ? 0.75 : d.id === 'show' ? 0.8 : d.id === 'spin' ? 1.15 : d.id === 'wait' ? 0.3 + Math.min(v, 4) * 0.45 : 0.35 + R() * 0.8; }
 function m2Update(dt) {
-  dt *= M.spd;
-  const kFast = M.run && M.speed === 2 ? fastTrials(M, dt) : 0;
+  if (M.run && M.speed === 2) {
+    const kFast = fastTrials(M, dt);
+    M.ms.forEach((m, i) => {
+      m.ampT = 1; mUpdate(m, dt);
+      if (!kFast) return;
+      let v = 0; for (let k = 0; k < kFast; k++) { v = m.d.sample(); m2Record(i, v); }
+      mInstant(m, v);
+    });
+    return;
+  }
+  subSteps(dt * (M.run ? M.spd : 1), m2Step);
+}
+function m2Step(dt) {
   M.ms.forEach((m, i) => {
     m.ampT = M.run ? 1 : 0;
     mUpdate(m, dt);
     if (!M.run) return;
     const d = m.d;
-    if (M.speed === 2) { if (!kFast) return; let v = 0; for (let k = 0; k < kFast; k++) { v = d.sample(); m2Record(i, v); } mInstant(m, v); return; }
     if (m.anim || (d.id === 'pend' && m.amp < 0.97)) return;
     M.wait[i] -= dt;
     if (M.wait[i] > 0) return;
     const v = d.id === 'pend' ? null : d.sample();
-    const dur = M.speed === 1 ? (d.id === 'wait' ? 0.05 + Math.min(v, 4) * 0.04 : d.id === 'pend' ? 0.04 + R() * 0.1 : 0.09) : slowDur(d, v);
-    mStart(m, v, dur, val => { m2Record(i, val); M.wait[i] = M.speed === 1 ? 0.01 : 0.45; });
+    mStart(m, v, slowDur(d, v), val => { m2Record(i, val); M.wait[i] = 0.45; });
   });
 }
+// highest speed: a little faster than Fast mode (about 480 draws per second per machine)
+const m2MaxSpeed = () => 480;
 function m2Draw() {
   if (W < 560) {
     const pad = 10, gap = 8, h = (H - 2 * pad - gap * 4) / 5;
@@ -935,7 +952,7 @@ const machinesScene = {
     this.sync = pp('m-run', () => M.run, v => { M.run = v; });
     click('m-reset', () => m2Reset());
     seg('m-speed', v => { M.speed = +v; M.fastT = 0; });
-    speedSlider('m-sp', v => { M.spd = v; });
+    speedSlider('m-sp', m2MaxSpeed, v => { M.spd = v; });
   },
   update: m2Update, draw: m2Draw,
   toggle() { M.run = !M.run; this.sync(); },
@@ -1003,15 +1020,25 @@ function aFast(dt) {
 }
 function aUpdate(dt) {
   A.geo = aGeo();
-  dt *= A.spd;
-  const d = DISTS[A.di];
   A.ymax += (aTargetY() - A.ymax) * Math.min(1, dt * 5);
   A.flash = Math.max(0, A.flash - dt * 1.6);
   if (A.mode === 'pause') { A.m.ampT = 0; mIdle(A.m, dt); return; }
+  if (A.mode === 'fast') { A.m.ampT = 1; mUpdate(A.m, dt); aFast(dt); return; }
+  subSteps(dt * A.spd, aStep);
+}
+// rough length of one animated trial at 1x, used to scale the speed slider
+function aTrialTime() {
+  const n = A.n, d = DISTS[A.di];
+  const draws = n <= 6 ? n * ((d.id === 'wait' ? 0.5 : d.id === 'spin' ? 0.6 : 0.45) + 0.1) : n * Math.min(0.09, 1.8 / n) + 0.32;
+  return draws + 0.7 + (n <= 8 ? 1.0 : 0.6) + 0.55 + 0.3;
+}
+// highest speed: a little faster than Fast mode (about 480 means per second)
+const aMaxSpeed = () => 480 * aTrialTime();
+function aStep(dt) {
+  const d = DISTS[A.di];
   A.m.ampT = 1;
   mUpdate(A.m, dt);
   for (const tk of A.tokens) tk.t = Math.min(1, tk.t + dt / 0.32);
-  if (A.mode === 'fast') { aFast(dt); return; }
   if (A.phase === 'idle') aStartTrial();
   A.t += dt;
   if (A.phase === 'draw') {
@@ -1159,14 +1186,14 @@ const averagingScene = {
   hash: 'average',
   init() {
     fillMachineSeg('a-m');
-    seg('a-m', v => { A.di = +v; aReset(); });
-    seg('a-n', v => { A.n = +v; aReset(); });
+    const refreshSpeed = speedSlider('a-sp', aMaxSpeed, v => { A.spd = v; });
+    seg('a-m', v => { A.di = +v; aReset(); refreshSpeed(); });
+    seg('a-n', v => { A.n = +v; aReset(); refreshSpeed(); });
     const setMode = seg('a-mode', v => { if (v === 'fast' || A.mode === 'fast') { A.tokens = []; A.vals = []; A.phase = 'idle'; A.fastT = 0; } A.mode = v; });
     setMode(A.mode);
     aSyncMode = () => setMode(A.mode);
     tog('a-norm', false, v => { A.showN = v; });
     click('a-reset', () => aReset());
-    speedSlider('a-sp', v => { A.spd = v; });
     aReset();
   },
   update: aUpdate, draw: aDraw,
@@ -1664,21 +1691,21 @@ const theoremScene = {
 // ---- js/scenes/draw-your-own.js ----
 // Extra 1: draw any distribution and simulate means of n draws from it.
 
-// The person draws a distribution, discrete on the values 0..19 or continuous on [0, 20],
+// The person draws a distribution, discrete on the values -10..10 or continuous on [-10, 10],
 // and picks n. Each trial draws n values from it and drops their mean into the histogram
 // below, like a ball in the Galton board.
 const DR_CONT_COLS = 100;
-const DR = { kind:'disc', hd:new Float64Array(20), hc:new Float64Array(DR_CONT_COLS), n:5, mode: RM ? 'pause' : 'play', spd:1,
+const DR = { kind:'disc', hd:new Float64Array(21), hc:new Float64Array(DR_CONT_COLS), n:5, mode: RM ? 'pause' : 'play', spd:1,
              showN:false, drag:false, last:-1, lastV:0, preset:'humps', st:null, cum:null, spec:null, hist:null, N:0, mean:0, m2:0,
              ymax:1, phase:'idle', t:0, vals:[], sum:0, avg:null, flash:0, flashBin:-1 };
-// discrete: one column per value; continuous: 100 thin columns of width 0.2
+// discrete: one column per value -10..10; continuous: 100 thin columns of width 0.2 on [-10, 10]
 const drCols = () => DR.kind === 'disc' ? DR.hd : DR.hc;
 const drColW = () => DR.kind === 'disc' ? 1 : 20 / DR_CONT_COLS;
-const drColX = j => DR.kind === 'disc' ? j : (j + 0.5) * drColW();
-const drRange = () => DR.kind === 'disc' ? [-0.5, 19.5] : [0, 20];
+const drColX = j => DR.kind === 'disc' ? j - 10 : -10 + (j + 0.5) * drColW();
+const drRange = () => DR.kind === 'disc' ? [-10.5, 10.5] : [-10, 10];
 const DR_DOMAIN = {
-  disc: { type:'disc', vals:Array.from({ length:20 }, (_, i) => i), range:[-0.5, 19.5] },
-  cont: { type:'cont', range:[0, 20] }
+  disc: { type:'disc', vals:Array.from({ length:21 }, (_, i) => i - 10), range:[-10.5, 10.5] },
+  cont: { type:'cont', range:[-10, 10] }
 };
 const bump = (x, c, w) => Math.exp(-((x - c) ** 2) / w);
 const DR_PRESETS = {
@@ -1715,7 +1742,8 @@ function drPrepare() {
 function drPreset(name) {
   DR.preset = name;
   const f = DR_PRESETS[name];
-  for (let i = 0; i < 20; i++) DR.hd[i] = clamp(f(i, true), 0, 1);
+  // preset shapes are written on a 0..20 scale
+  for (let i = 0; i < 21; i++) DR.hd[i] = clamp(f(i, true), 0, 1);
   for (let j = 0; j < DR_CONT_COLS; j++) DR.hc[j] = clamp(f((j + 0.5) * 20 / DR_CONT_COLS, false), 0, 1);
   drPrepare();
 }
@@ -1723,7 +1751,7 @@ function drSample() {
   const u = R(), c = DR.cum;
   let j = 0;
   while (j < c.length - 1 && u >= c[j]) j++;
-  return DR.kind === 'disc' ? j : (j + R()) * drColW();
+  return DR.kind === 'disc' ? j - 10 : -10 + (j + R()) * drColW();
 }
 function drRecord(sum) {
   const i = DR.spec.idx(sum);
@@ -1746,10 +1774,14 @@ function drStartTrial() {
   DR.sum = s; DR.avg = s / DR.n; DR.phase = 'pick'; DR.t = 0;
 }
 function drUpdate(dt) {
-  dt *= DR.spd;
   DR.ymax += (drTarget() - DR.ymax) * Math.min(1, dt * 5);
   DR.flash = Math.max(0, DR.flash - dt * 1.6);
   if (!DR.cum || DR.drag || DR.mode === 'pause') return;
+  if (DR.mode === 'fast') drStep(dt); else subSteps(dt * DR.spd, drStep);
+}
+// highest speed: a little faster than Fast mode (one trial takes 0.9 s at 1x)
+const drMaxSpeed = () => 480 * 0.9;
+function drStep(dt) {
   if (DR.mode === 'fast') {
     const k = fastTrials(DR, dt);
     if (!k) return;
@@ -1767,8 +1799,8 @@ function drGeo() {
   const pad = 18, th = Math.max(140, (H - 3 * pad) * 0.4);
   const top = { x: pad, y: pad, w: W - 2 * pad, h: th };
   const bot = { x: pad, y: pad * 2 + th, w: W - 2 * pad, h: H - th - 3 * pad };
-  return { top, bot, dp: { x: top.x + 22, y: top.y + 46, w: top.w - 44, h: Math.max(40, top.h - 46 - 34) },
-           mp: { x: bot.x + 22, y: bot.y + 66, w: bot.w - 44, h: Math.max(40, bot.h - 66 - 34) } };
+  return { top, bot, dp: { x: top.x + 56, y: top.y + 58, w: top.w - 78, h: Math.max(40, top.h - 58 - 34) },
+           mp: { x: bot.x + 56, y: bot.y + 78, w: bot.w - 78, h: Math.max(40, bot.h - 78 - 34) } };
 }
 function drPointer(x, y, down) {
   const b = drGeo().dp, h = drCols();
@@ -1795,20 +1827,32 @@ function drDrawTop(g, md) {
   if (DR.kind === 'disc') {
     const barW = md.X(0.42) - md.X(-0.42);
     for (let i = 0; i < h.length; i++) {
-      const x0 = md.X(i - 0.42);
+      const x0 = md.X(i - 10 - 0.42);
       rr(x0, g.dp.y, barW, g.dp.h, 3); ctx.fillStyle = C.k(0.04); ctx.fill();
       if (h[i] > 0) { rr(x0, md.Y(h[i]), barW, md.Y(0) - md.Y(h[i]), 3); ctx.fillStyle = C.dataA; ctx.fill(); }
     }
     return;
   }
   rr(g.dp.x, g.dp.y, g.dp.w, g.dp.h, 4); ctx.fillStyle = C.k(0.04); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(md.X(0), md.Y(0)); ctx.lineTo(md.X(0), md.Y(h[0]));
+  ctx.beginPath(); ctx.moveTo(md.X(-10), md.Y(0)); ctx.lineTo(md.X(-10), md.Y(h[0]));
   for (let j = 0; j < h.length; j++) ctx.lineTo(md.X(drColX(j)), md.Y(h[j]));
-  ctx.lineTo(md.X(20), md.Y(h[h.length - 1])); ctx.lineTo(md.X(20), md.Y(0)); ctx.closePath();
+  ctx.lineTo(md.X(10), md.Y(h[h.length - 1])); ctx.lineTo(md.X(10), md.Y(0)); ctx.closePath();
   ctx.fillStyle = C.dataB; ctx.fill();
   ctx.beginPath();
   for (let j = 0; j < h.length; j++) { const px = md.X(drColX(j)), py = md.Y(h[j]); if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
   ctx.strokeStyle = C.data; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+}
+// the drawn heights are relative; the axis shows what they mean after normalising
+function drYLabels(md, b, disc) {
+  const st = DR.st;
+  txt(disc ? 'probability P(X = x)' : 'density f(x)', b.x - 8, b.y - 6, { size: 12, c: C.dim });
+  if (!st) return;
+  const per = disc ? 1 / st.s : 1 / (st.s * drColW());   // height 1 on screen = this probability / density
+  for (const f of [0.5, 1]) {
+    const y = md.Y(f);
+    ctx.fillStyle = C.mute; ctx.fillRect(b.x - 4, Math.round(y), 4, 1);
+    txt((per * f).toFixed(per * f < 0.1 ? 3 : 2), b.x - 7, y, { size: 11, c: C.mute, a: 'right', b: 'middle' });
+  }
 }
 // this trial's draws as dots sitting on top of the distribution
 function drDrawPicks(md) {
@@ -1817,7 +1861,7 @@ function drDrawPicks(md) {
   const r = clamp((md.X(1) - md.X(0)) * 0.15, 3, 6), stack = {};
   ctx.globalAlpha = Math.max(0, alpha); ctx.fillStyle = C.ink;
   for (const v of DR.vals) {
-    const j = DR.kind === 'disc' ? v : clamp(Math.floor(v / drColW()), 0, h.length - 1);
+    const j = DR.kind === 'disc' ? v + 10 : clamp(Math.floor((v + 10) / drColW()), 0, h.length - 1);
     const key = DR.kind === 'disc' ? v : Math.round(v * 2);
     const k = stack[key] = (stack[key] || 0) + 1;
     if (k > 8) continue;
@@ -1827,14 +1871,16 @@ function drDrawPicks(md) {
 }
 function drDraw() {
   const g = drGeo(), st = DR.st, n = DR.n, [x0, x1] = drRange(), disc = DR.kind === 'disc';
-  const ticks = disc ? (g.dp.w / 20 >= 26 ? Array.from({ length: 20 }, (_, i) => i) : [0, 5, 10, 15, 19]) : [0, 5, 10, 15, 20];
-  const fmt = v => disc ? String(v) : v.toFixed(2);
+  const ticks = disc && g.dp.w / 21 >= 26 ? Array.from({ length: 21 }, (_, i) => i - 10) : [-10, -5, 0, 5, 10];
+  const fmt = v => (disc ? String(v) : v.toFixed(2)).replace('-', '−');
+  const term = (v, i) => v < 0 && i ? '(' + fmt(v) + ')' : fmt(v);
   // top: the distribution you draw
   card(g.top.x, g.top.y, g.top.w, g.top.h);
   txt(disc ? 'Your distribution: drag over the bars' : 'Your density: drag to draw the curve', g.top.x + 22, g.top.y + 30, { size: 15, w: 700 });
   if (st && g.top.w > 520) txt('μ = ' + st.m.toFixed(2) + '     σ² = ' + st.v.toFixed(2), g.top.x + g.top.w - 22, g.top.y + 30, { size: 14, c: C.mute, a: 'right' });
   const md = mapper(g.dp, x0, x1, 0, 1.04);
   drDrawTop(g, md);
+  drYLabels(md, g.dp, disc);
   drDrawPicks(md);
   xAxis(md, { ticks });
   if (st) muMark(md, st.m);
@@ -1845,7 +1891,7 @@ function drDraw() {
   if (!st) return;
   const s = Math.sqrt(st.v / n);
   if (DR.avg != null && DR.mode !== 'fast' && DR.vals.length) {
-    const sumTxt = n === 1 ? 'x = ' + fmt(DR.vals[0]) : n <= (disc ? 8 : 5) ? '(' + DR.vals.map(fmt).join(' + ') + ') / ' + n + ' = ' + DR.avg.toFixed(2) : 'mean of ' + n + ' draws = ' + DR.avg.toFixed(2);
+    const sumTxt = n === 1 ? 'x = ' + fmt(DR.vals[0]) : n <= (disc ? 8 : 5) ? '(' + DR.vals.map(term).join(' + ') + ') / ' + n + ' = ' + DR.avg.toFixed(2).replace('-', '−') : 'mean of ' + n + ' draws = ' + DR.avg.toFixed(2).replace('-', '−');
     if (tw(sumTxt, 15, 600) < g.bot.w - 300) txt(sumTxt, g.bot.x + g.bot.w - 22, g.bot.y + 30, { size: 15, w: 600, c: C.data, a: 'right' });
   }
   if (DR.N > 1) {
@@ -1874,6 +1920,7 @@ function drDraw() {
   }
   muMark(mm, st.m);
   xAxis(mm, { ticks });
+  txt('how often each mean came out', g.mp.x - 8, g.mp.y - 4, { size: 12, c: C.dim });
   // the mean of this trial falls from the top panel into its bin
   if (DR.phase === 'fall' && DR.avg != null) {
     const q = easeIn(clamp(DR.t / 0.4, 0, 1)), b = sp.idx(DR.sum);
@@ -1896,7 +1943,7 @@ const drawScene = {
     drSetMode(DR.mode);
     tog('d-norm', false, v => { DR.showN = v; });
     seg('d-kind', v => { DR.kind = v; drPrepare(); });
-    speedSlider('d-sp', v => { DR.spd = v; });
+    speedSlider('d-sp', drMaxSpeed, v => { DR.spd = v; });
     click('d-clear', () => { drPreset('clear'); drSetPreset(''); });
     click('d-reset', () => drReset());
     drReset();

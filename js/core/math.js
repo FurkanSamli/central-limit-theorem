@@ -29,6 +29,8 @@ export function fastTrials(st, dt) {
   const k = Math.floor(st.fastAcc); st.fastAcc -= k;
   return k;
 }
+// run fn in small time steps so a sped-up animation still passes through every state
+export function subSteps(dt, fn) { let left = dt, k = 0; while (left > 1e-9 && k < 1500) { const h = Math.min(0.05, left); fn(h); left -= h; k++; } }
 export function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
 // discrete convolution: the pmf of a sum of two independent lattice variables

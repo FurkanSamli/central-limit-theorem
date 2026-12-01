@@ -28,9 +28,13 @@ export function pp(id, get, set) {
 }
 
 // speed slider: multiplies how fast a step runs
-export function speedSlider(id, set) {
+// log scale from 0.25x to maxSpeed(), so both slow motion and very fast runs are reachable
+export function speedSlider(id, maxSpeed, set) {
   const el = $(id), out = $(id + '-o');
-  const apply = () => { const v = +el.value; set(v); out.textContent = v + '×'; };
+  const span = () => Math.log(maxSpeed() / 0.25);
+  const apply = () => { const v = 0.25 * Math.exp(+el.value / 1000 * span()); set(v); out.textContent = (v < 10 ? +v.toFixed(2) : Math.round(v)) + '×'; };
+  el.value = String(Math.round(1000 * Math.log(4) / span()));
   el.addEventListener('input', apply);
   apply();
+  return apply;
 }

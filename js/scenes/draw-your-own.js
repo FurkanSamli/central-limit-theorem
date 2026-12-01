@@ -1,25 +1,25 @@
 // Extra 1: draw any distribution and simulate means of n draws from it.
 import { card, circle, ctx, H, mapper, muMark, polyFn, rr, tw, txt, W, xAxis } from '../core/canvas.js';
 import { binSpec } from '../core/distributions.js';
-import { clamp, dnorm, easeIn, fastTrials, fmtInt, lerp, R, RM } from '../core/math.js';
+import { clamp, dnorm, easeIn, fastTrials, fmtInt, lerp, R, RM, subSteps } from '../core/math.js';
 import { C } from '../core/theme.js';
 import { click, seg, speedSlider, tog } from '../ui.js';
 
-// The person draws a distribution, discrete on the values 0..19 or continuous on [0, 20],
+// The person draws a distribution, discrete on the values -10..10 or continuous on [-10, 10],
 // and picks n. Each trial draws n values from it and drops their mean into the histogram
 // below, like a ball in the Galton board.
 const DR_CONT_COLS = 100;
-const DR = { kind:'disc', hd:new Float64Array(20), hc:new Float64Array(DR_CONT_COLS), n:5, mode: RM ? 'pause' : 'play', spd:1,
+const DR = { kind:'disc', hd:new Float64Array(21), hc:new Float64Array(DR_CONT_COLS), n:5, mode: RM ? 'pause' : 'play', spd:1,
              showN:false, drag:false, last:-1, lastV:0, preset:'humps', st:null, cum:null, spec:null, hist:null, N:0, mean:0, m2:0,
              ymax:1, phase:'idle', t:0, vals:[], sum:0, avg:null, flash:0, flashBin:-1 };
-// discrete: one column per value; continuous: 100 thin columns of width 0.2
+// discrete: one column per value -10..10; continuous: 100 thin columns of width 0.2 on [-10, 10]
 const drCols = () => DR.kind === 'disc' ? DR.hd : DR.hc;
 const drColW = () => DR.kind === 'disc' ? 1 : 20 / DR_CONT_COLS;
-const drColX = j => DR.kind === 'disc' ? j : (j + 0.5) * drColW();
-const drRange = () => DR.kind === 'disc' ? [-0.5, 19.5] : [0, 20];
+const drColX = j => DR.kind === 'disc' ? j - 10 : -10 + (j + 0.5) * drColW();
+const drRange = () => DR.kind === 'disc' ? [-10.5, 10.5] : [-10, 10];
 const DR_DOMAIN = {
-  disc: { type:'disc', vals:Array.from({ length:20 }, (_, i) => i), range:[-0.5, 19.5] },
-  cont: { type:'cont', range:[0, 20] }
+  disc: { type:'disc', vals:Array.from({ length:21 }, (_, i) => i - 10), range:[-10.5, 10.5] },
+  cont: { type:'cont', range:[-10, 10] }
 };
 const bump = (x, c, w) => Math.exp(-((x - c) ** 2) / w);
 const DR_PRESETS = {
@@ -56,7 +56,8 @@ function drPrepare() {
 function drPreset(name) {
   DR.preset = name;
   const f = DR_PRESETS[name];
-  for (let i = 0; i < 20; i++) DR.hd[i] = clamp(f(i, true), 0, 1);
+  // preset shapes are written on a 0..20 scale
+  for (let i = 0; i < 21; i++) DR.hd[i] = clamp(f(i, true), 0, 1);
   for (let j = 0; j < DR_CONT_COLS; j++) DR.hc[j] = clamp(f((j + 0.5) * 20 / DR_CONT_COLS, false), 0, 1);
   drPrepare();
 }
@@ -64,7 +65,7 @@ function drSample() {
   const u = R(), c = DR.cum;
   let j = 0;
   while (j < c.length - 1 && u >= c[j]) j++;
-  return DR.kind === 'disc' ? j : (j + R()) * drColW();
+  return DR.kind === 'disc' ? j - 10 : -10 + (j + R()) * drColW();
 }
 function drRecord(sum) {
   const i = DR.spec.idx(sum);
@@ -87,10 +88,14 @@ function drStartTrial() {
   DR.sum = s; DR.avg = s / DR.n; DR.phase = 'pick'; DR.t = 0;
 }
 function drUpdate(dt) {
-  dt *= DR.spd;
   DR.ymax += (drTarget() - DR.ymax) * Math.min(1, dt * 5);
   DR.flash = Math.max(0, DR.flash - dt * 1.6);
   if (!DR.cum || DR.drag || DR.mode === 'pause') return;
+  if (DR.mode === 'fast') drStep(dt); else subSteps(dt * DR.spd, drStep);
+}
+// highest speed: a little faster than Fast mode (one trial takes 0.9 s at 1x)
+const drMaxSpeed = () => 480 * 0.9;
+function drStep(dt) {
   if (DR.mode === 'fast') {
     const k = fastTrials(DR, dt);
     if (!k) return;
@@ -108,8 +113,8 @@ function drGeo() {
   const pad = 18, th = Math.max(140, (H - 3 * pad) * 0.4);
   const top = { x: pad, y: pad, w: W - 2 * pad, h: th };
   const bot = { x: pad, y: pad * 2 + th, w: W - 2 * pad, h: H - th - 3 * pad };
-  return { top, bot, dp: { x: top.x + 22, y: top.y + 46, w: top.w - 44, h: Math.max(40, top.h - 46 - 34) },
-           mp: { x: bot.x + 22, y: bot.y + 66, w: bot.w - 44, h: Math.max(40, bot.h - 66 - 34) } };
+  return { top, bot, dp: { x: top.x + 56, y: top.y + 58, w: top.w - 78, h: Math.max(40, top.h - 58 - 34) },
+           mp: { x: bot.x + 56, y: bot.y + 78, w: bot.w - 78, h: Math.max(40, bot.h - 78 - 34) } };
 }
 function drPointer(x, y, down) {
   const b = drGeo().dp, h = drCols();
@@ -136,20 +141,32 @@ function drDrawTop(g, md) {
   if (DR.kind === 'disc') {
     const barW = md.X(0.42) - md.X(-0.42);
     for (let i = 0; i < h.length; i++) {
-      const x0 = md.X(i - 0.42);
+      const x0 = md.X(i - 10 - 0.42);
       rr(x0, g.dp.y, barW, g.dp.h, 3); ctx.fillStyle = C.k(0.04); ctx.fill();
       if (h[i] > 0) { rr(x0, md.Y(h[i]), barW, md.Y(0) - md.Y(h[i]), 3); ctx.fillStyle = C.dataA; ctx.fill(); }
     }
     return;
   }
   rr(g.dp.x, g.dp.y, g.dp.w, g.dp.h, 4); ctx.fillStyle = C.k(0.04); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(md.X(0), md.Y(0)); ctx.lineTo(md.X(0), md.Y(h[0]));
+  ctx.beginPath(); ctx.moveTo(md.X(-10), md.Y(0)); ctx.lineTo(md.X(-10), md.Y(h[0]));
   for (let j = 0; j < h.length; j++) ctx.lineTo(md.X(drColX(j)), md.Y(h[j]));
-  ctx.lineTo(md.X(20), md.Y(h[h.length - 1])); ctx.lineTo(md.X(20), md.Y(0)); ctx.closePath();
+  ctx.lineTo(md.X(10), md.Y(h[h.length - 1])); ctx.lineTo(md.X(10), md.Y(0)); ctx.closePath();
   ctx.fillStyle = C.dataB; ctx.fill();
   ctx.beginPath();
   for (let j = 0; j < h.length; j++) { const px = md.X(drColX(j)), py = md.Y(h[j]); if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
   ctx.strokeStyle = C.data; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+}
+// the drawn heights are relative; the axis shows what they mean after normalising
+function drYLabels(md, b, disc) {
+  const st = DR.st;
+  txt(disc ? 'probability P(X = x)' : 'density f(x)', b.x - 8, b.y - 6, { size: 12, c: C.dim });
+  if (!st) return;
+  const per = disc ? 1 / st.s : 1 / (st.s * drColW());   // height 1 on screen = this probability / density
+  for (const f of [0.5, 1]) {
+    const y = md.Y(f);
+    ctx.fillStyle = C.mute; ctx.fillRect(b.x - 4, Math.round(y), 4, 1);
+    txt((per * f).toFixed(per * f < 0.1 ? 3 : 2), b.x - 7, y, { size: 11, c: C.mute, a: 'right', b: 'middle' });
+  }
 }
 // this trial's draws as dots sitting on top of the distribution
 function drDrawPicks(md) {
@@ -158,7 +175,7 @@ function drDrawPicks(md) {
   const r = clamp((md.X(1) - md.X(0)) * 0.15, 3, 6), stack = {};
   ctx.globalAlpha = Math.max(0, alpha); ctx.fillStyle = C.ink;
   for (const v of DR.vals) {
-    const j = DR.kind === 'disc' ? v : clamp(Math.floor(v / drColW()), 0, h.length - 1);
+    const j = DR.kind === 'disc' ? v + 10 : clamp(Math.floor((v + 10) / drColW()), 0, h.length - 1);
     const key = DR.kind === 'disc' ? v : Math.round(v * 2);
     const k = stack[key] = (stack[key] || 0) + 1;
     if (k > 8) continue;
@@ -168,14 +185,16 @@ function drDrawPicks(md) {
 }
 function drDraw() {
   const g = drGeo(), st = DR.st, n = DR.n, [x0, x1] = drRange(), disc = DR.kind === 'disc';
-  const ticks = disc ? (g.dp.w / 20 >= 26 ? Array.from({ length: 20 }, (_, i) => i) : [0, 5, 10, 15, 19]) : [0, 5, 10, 15, 20];
-  const fmt = v => disc ? String(v) : v.toFixed(2);
+  const ticks = disc && g.dp.w / 21 >= 26 ? Array.from({ length: 21 }, (_, i) => i - 10) : [-10, -5, 0, 5, 10];
+  const fmt = v => (disc ? String(v) : v.toFixed(2)).replace('-', '−');
+  const term = (v, i) => v < 0 && i ? '(' + fmt(v) + ')' : fmt(v);
   // top: the distribution you draw
   card(g.top.x, g.top.y, g.top.w, g.top.h);
   txt(disc ? 'Your distribution: drag over the bars' : 'Your density: drag to draw the curve', g.top.x + 22, g.top.y + 30, { size: 15, w: 700 });
   if (st && g.top.w > 520) txt('μ = ' + st.m.toFixed(2) + '     σ² = ' + st.v.toFixed(2), g.top.x + g.top.w - 22, g.top.y + 30, { size: 14, c: C.mute, a: 'right' });
   const md = mapper(g.dp, x0, x1, 0, 1.04);
   drDrawTop(g, md);
+  drYLabels(md, g.dp, disc);
   drDrawPicks(md);
   xAxis(md, { ticks });
   if (st) muMark(md, st.m);
@@ -186,7 +205,7 @@ function drDraw() {
   if (!st) return;
   const s = Math.sqrt(st.v / n);
   if (DR.avg != null && DR.mode !== 'fast' && DR.vals.length) {
-    const sumTxt = n === 1 ? 'x = ' + fmt(DR.vals[0]) : n <= (disc ? 8 : 5) ? '(' + DR.vals.map(fmt).join(' + ') + ') / ' + n + ' = ' + DR.avg.toFixed(2) : 'mean of ' + n + ' draws = ' + DR.avg.toFixed(2);
+    const sumTxt = n === 1 ? 'x = ' + fmt(DR.vals[0]) : n <= (disc ? 8 : 5) ? '(' + DR.vals.map(term).join(' + ') + ') / ' + n + ' = ' + DR.avg.toFixed(2).replace('-', '−') : 'mean of ' + n + ' draws = ' + DR.avg.toFixed(2).replace('-', '−');
     if (tw(sumTxt, 15, 600) < g.bot.w - 300) txt(sumTxt, g.bot.x + g.bot.w - 22, g.bot.y + 30, { size: 15, w: 600, c: C.data, a: 'right' });
   }
   if (DR.N > 1) {
@@ -215,6 +234,7 @@ function drDraw() {
   }
   muMark(mm, st.m);
   xAxis(mm, { ticks });
+  txt('how often each mean came out', g.mp.x - 8, g.mp.y - 4, { size: 12, c: C.dim });
   // the mean of this trial falls from the top panel into its bin
   if (DR.phase === 'fall' && DR.avg != null) {
     const q = easeIn(clamp(DR.t / 0.4, 0, 1)), b = sp.idx(DR.sum);
@@ -237,7 +257,7 @@ export const drawScene = {
     drSetMode(DR.mode);
     tog('d-norm', false, v => { DR.showN = v; });
     seg('d-kind', v => { DR.kind = v; drPrepare(); });
-    speedSlider('d-sp', v => { DR.spd = v; });
+    speedSlider('d-sp', drMaxSpeed, v => { DR.spd = v; });
     click('d-clear', () => { drPreset('clear'); drSetPreset(''); });
     click('d-reset', () => drReset());
     drReset();

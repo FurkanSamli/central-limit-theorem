@@ -1,7 +1,7 @@
 // Step 2: five random machines and the PMF or PDF of each single draw.
 import { card, ctx, H, layoutGrid, mapper, muMark, polyFn, txt, W, xAxis } from '../core/canvas.js';
 import { DISTS, fmtVal } from '../core/distributions.js';
-import { clamp, fastTrials, fmtInt, R, RM } from '../core/math.js';
+import { clamp, fastTrials, fmtInt, R, RM, subSteps } from '../core/math.js';
 import { C } from '../core/theme.js';
 import { drawMachine, mInstant, mStart, mUpdate, newMachine, valueLabel } from '../machines.js';
 import { click, pp, seg, speedSlider } from '../ui.js';
@@ -24,22 +24,33 @@ function m2Record(i, v) {
 }
 function slowDur(d, v) { return d.id === 'die' ? 0.75 : d.id === 'show' ? 0.8 : d.id === 'spin' ? 1.15 : d.id === 'wait' ? 0.3 + Math.min(v, 4) * 0.45 : 0.35 + R() * 0.8; }
 function m2Update(dt) {
-  dt *= M.spd;
-  const kFast = M.run && M.speed === 2 ? fastTrials(M, dt) : 0;
+  if (M.run && M.speed === 2) {
+    const kFast = fastTrials(M, dt);
+    M.ms.forEach((m, i) => {
+      m.ampT = 1; mUpdate(m, dt);
+      if (!kFast) return;
+      let v = 0; for (let k = 0; k < kFast; k++) { v = m.d.sample(); m2Record(i, v); }
+      mInstant(m, v);
+    });
+    return;
+  }
+  subSteps(dt * (M.run ? M.spd : 1), m2Step);
+}
+function m2Step(dt) {
   M.ms.forEach((m, i) => {
     m.ampT = M.run ? 1 : 0;
     mUpdate(m, dt);
     if (!M.run) return;
     const d = m.d;
-    if (M.speed === 2) { if (!kFast) return; let v = 0; for (let k = 0; k < kFast; k++) { v = d.sample(); m2Record(i, v); } mInstant(m, v); return; }
     if (m.anim || (d.id === 'pend' && m.amp < 0.97)) return;
     M.wait[i] -= dt;
     if (M.wait[i] > 0) return;
     const v = d.id === 'pend' ? null : d.sample();
-    const dur = M.speed === 1 ? (d.id === 'wait' ? 0.05 + Math.min(v, 4) * 0.04 : d.id === 'pend' ? 0.04 + R() * 0.1 : 0.09) : slowDur(d, v);
-    mStart(m, v, dur, val => { m2Record(i, val); M.wait[i] = M.speed === 1 ? 0.01 : 0.45; });
+    mStart(m, v, slowDur(d, v), val => { m2Record(i, val); M.wait[i] = 0.45; });
   });
 }
+// highest speed: a little faster than Fast mode (about 480 draws per second per machine)
+const m2MaxSpeed = () => 480;
 function m2Draw() {
   if (W < 560) {
     const pad = 10, gap = 8, h = (H - 2 * pad - gap * 4) / 5;
@@ -111,7 +122,7 @@ export const machinesScene = {
     this.sync = pp('m-run', () => M.run, v => { M.run = v; });
     click('m-reset', () => m2Reset());
     seg('m-speed', v => { M.speed = +v; M.fastT = 0; });
-    speedSlider('m-sp', v => { M.spd = v; });
+    speedSlider('m-sp', m2MaxSpeed, v => { M.spd = v; });
   },
   update: m2Update, draw: m2Draw,
   toggle() { M.run = !M.run; this.sync(); },
