@@ -26,3 +26,11 @@ export function pp(id, get, set) {
   sync();
   return sync;
 }
+
+// speed slider: multiplies how fast a step runs
+export function speedSlider(id, set) {
+  const el = $(id), out = $(id + '-o');
+  const apply = () => { const v = +el.value; set(v); out.textContent = v + '×'; };
+  el.addEventListener('input', apply);
+  apply();
+}

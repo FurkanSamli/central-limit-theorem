@@ -4,11 +4,11 @@ import { binSpec, DISTS, fmtVal } from '../core/distributions.js';
 import { clamp, dnorm, ease, fastTrials, fmtInt, lerp, R, RM, sub } from '../core/math.js';
 import { C } from '../core/theme.js';
 import { drawMachine, mIdle, mInstant, mStart, mUpdate, newMachine, valueLabel } from '../machines.js';
-import { click, fillMachineSeg, seg, tog } from '../ui.js';
+import { click, fillMachineSeg, seg, speedSlider, tog } from '../ui.js';
 
 const A = { di:0, n:5, mode: RM ? 'pause' : 'play', phase:'idle', t:0, tokens:[], vals:[], sum:0, spawned:0, spawnT:0,
             avg:null, hist:null, spec:null, N:0, mean:0, m2:0, showX:true, showN:false, ymax:1, flash:0, flashBin:-1,
-            m:newMachine(DISTS[0]), geo:null, dropBin:-1 };
+            m:newMachine(DISTS[0]), geo:null, dropBin:-1, spd:1 };
 function aReset() {
   const d = DISTS[A.di];
   if (A.m.d !== d) A.m = newMachine(d);
@@ -64,6 +64,7 @@ function aFast(dt) {
 }
 function aUpdate(dt) {
   A.geo = aGeo();
+  dt *= A.spd;
   const d = DISTS[A.di];
   A.ymax += (aTargetY() - A.ymax) * Math.min(1, dt * 5);
   A.flash = Math.max(0, A.flash - dt * 1.6);
@@ -226,6 +227,7 @@ export const averagingScene = {
     aSyncMode = () => setMode(A.mode);
     tog('a-norm', false, v => { A.showN = v; });
     click('a-reset', () => aReset());
+    speedSlider('a-sp', v => { A.spd = v; });
     aReset();
   },
   update: aUpdate, draw: aDraw,

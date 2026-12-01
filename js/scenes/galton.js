@@ -2,7 +2,7 @@
 import { circle, ctx, fmtTick, H, line, rr, txt, W } from '../core/canvas.js';
 import { clamp, dnorm, easeIn, fmtInt, lerp, R, RM } from '../core/math.js';
 import { C } from '../core/theme.js';
-import { $, click, pp, tog } from '../ui.js';
+import { $, click, pp, speedSlider, tog } from '../ui.js';
 
 const G = { rows:12, p:0.5, speed:1, stream:!RM, showBin:false, showNorm:false, balls:[], counts:[], total:0, burst:0, acc:0, glow:new Map() };
 function gReset() { G.balls.length = 0; G.counts = new Array(G.rows + 1).fill(0); G.total = 0; G.burst = 0; G.acc = 0; G.glow.clear(); }
@@ -143,6 +143,7 @@ export const galtonScene = {
     click('g-reset', () => gReset());
     $('g-rows').addEventListener('input', e => { G.rows = +e.target.value; $('g-rows-o').textContent = G.rows; gReset(); });
     tog('g-norm', false, v => { G.showNorm = v; }, ['Hide normal curve', 'Show normal curve']);
+    speedSlider('g-sp', v => { G.speed = v; });
   },
   update: gUpdate, draw: gDraw,
   toggle() { G.stream = !G.stream; this.sync(); },

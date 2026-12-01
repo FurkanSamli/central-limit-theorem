@@ -17,7 +17,7 @@ I built this while working as a student tutor for a Probability and Statistics c
 
 ### Extras
 
-7. **Draw your own.** Draw any distribution with the mouse and pick *n*. Each trial draws *n* values from it and drops their mean into a histogram, like a ball in the Galton board, until the bell appears.
+7. **Draw your own.** Draw any distribution with the mouse, discrete (bars) or continuous (a density curve), and pick *n*. Each trial draws *n* values from it and drops their mean into a histogram, like a ball in the Galton board, until the bell appears.
 8. **When it fails.** A laser pointer at a random angle hits a wall at a Cauchy-distributed position. Its variance is infinite, so the theorem does not apply: the running mean never settles, and the mean of 1,000 hits is spread exactly as widely as a single hit.
 
 ## Using it in class

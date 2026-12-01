@@ -4,9 +4,9 @@ import { DISTS, fmtVal } from '../core/distributions.js';
 import { clamp, fastTrials, fmtInt, R, RM } from '../core/math.js';
 import { C } from '../core/theme.js';
 import { drawMachine, mInstant, mStart, mUpdate, newMachine, valueLabel } from '../machines.js';
-import { click, pp, seg } from '../ui.js';
+import { click, pp, seg, speedSlider } from '../ui.js';
 
-const M = { ms: DISTS.map(newMachine), cnt:[], N:[], wait:[], run:!RM, speed:0 };
+const M = { ms: DISTS.map(newMachine), cnt:[], N:[], wait:[], run:!RM, speed:0, spd:1 };
 const NB2 = 20;
 function m2Reset() {
   M.cnt = DISTS.map(d => new Array(d.type === 'disc' ? d.vals.length : NB2).fill(0));
@@ -24,6 +24,7 @@ function m2Record(i, v) {
 }
 function slowDur(d, v) { return d.id === 'die' ? 0.75 : d.id === 'show' ? 0.8 : d.id === 'spin' ? 1.15 : d.id === 'wait' ? 0.3 + Math.min(v, 4) * 0.45 : 0.35 + R() * 0.8; }
 function m2Update(dt) {
+  dt *= M.spd;
   const kFast = M.run && M.speed === 2 ? fastTrials(M, dt) : 0;
   M.ms.forEach((m, i) => {
     m.ampT = M.run ? 1 : 0;
@@ -110,6 +111,7 @@ export const machinesScene = {
     this.sync = pp('m-run', () => M.run, v => { M.run = v; });
     click('m-reset', () => m2Reset());
     seg('m-speed', v => { M.speed = +v; M.fastT = 0; });
+    speedSlider('m-sp', v => { M.spd = v; });
   },
   update: m2Update, draw: m2Draw,
   toggle() { M.run = !M.run; this.sync(); },
