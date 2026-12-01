@@ -1,1 +1,3 @@
-dist/* linguist-generated=true
+dist/** linguist-generated=true
+tools/** linguist-documentation=false
+*.html linguist-detectable=true
