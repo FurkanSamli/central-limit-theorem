@@ -61,6 +61,9 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
 .key{display:grid;gap:5px;font-size:14px;color:var(--mute);margin:0 0 16px}
 .key span{display:flex;align-items:center;gap:10px}
 .sw{width:22px;height:4px;border-radius:2px;flex:none;display:inline-block}
+.credit{font-size:13px;color:var(--mute);margin:14px 0 0;line-height:1.5}
+.credit a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}
+.credit a:hover{text-decoration-color:var(--teal)}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--edge)}
 @media (max-width:820px){
  body{display:block;overflow:auto;height:auto}
@@ -206,6 +209,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
 </section>
 
 <div class="nav"><button id="prev">← Back</button><button id="next">Next →</button></div>
+<p class="credit">Made by <a href="https://github.com/FurkanSamli" target="_blank" rel="noopener">Furkan Samli</a> for a Probability &amp; Statistics tutorial · <a href="https://github.com/FurkanSamli/central-limit-theorem" target="_blank" rel="noopener">Source on GitHub</a></p>
 </aside>
 <div class="fig" id="fig"><canvas id="cv" role="img" aria-label="Animated figure for the current step"></canvas></div>
 </main>
