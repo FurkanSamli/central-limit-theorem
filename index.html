@@ -22,7 +22,7 @@
   <button class="tab" data-i="2">Averaging</button>
   <button class="tab" data-i="3">Running means</button>
   <button class="tab" data-i="4">Any shape</button>
-  <button class="tab" data-i="5">The theorem</button>
+  <button class="tab" data-i="5">Overbooked flight</button>
   <span class="tabsep" aria-hidden="true"></span>
   <button class="tab" data-i="6">Draw your own</button>
   <button class="tab" data-i="7">When it fails</button>
@@ -104,16 +104,18 @@
 
 <section class="sc" data-s="5" hidden>
  <p class="step">Step 6 of 6</p>
- <h2>The theorem</h2>
- <p>For i.i.d. <math><msub><mi>X</mi><mi>i</mi></msub></math> with mean <i>μ</i> and variance <math><msup><mi>σ</mi><mn>2</mn></msup><mo>∈</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>∞</mi><mo stretchy="false">)</mo></math>, for every <i>z</i>:</p>
- <math display="block"><munder><mo movablelimits="false">lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><mi>P</mi><mo stretchy="false">(</mo><msub><mi>Z</mi><mi>n</mi></msub><mo>≤</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></math>
- <p><b>Example.</b> 400 tickets, 400 seats, each passenger shows up with probability 0.9. The number who show up is a sum of 400 show-up machines. Simulate flights and watch the histogram grow, then compare:</p>
- <math display="block"><mtable><mtr><mtd><msub><mi>S</mi><mn>400</mn></msub><mover><mo>∼</mo><mtext>appr.</mtext></mover><mi mathvariant="script">N</mi><mo stretchy="false">(</mo><mn>360</mn><mo>,</mo><msup><mn>6</mn><mn>2</mn></msup><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd><mi>P</mi><mo stretchy="false">(</mo><msub><mi>S</mi><mn>400</mn></msub><mo>≤</mo><mn>372</mn><mo stretchy="false">)</mo><mo>≈</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>97.7</mn><mo>%</mo></mtd></mtr></mtable></math>
+ <h2>Overbooked flight</h2>
+ <p>An airline sells 400 tickets for 400 seats, and each passenger shows up with probability 0.9. How likely is it that at most 372 people show up?</p>
+ <p>The number who show up is a sum of 400 show-up machines, so the central limit theorem gives a normal approximation:</p> <math display="block"><mtable><mtr><mtd><msub><mi>S</mi><mn>400</mn></msub><mover><mo>∼</mo><mtext>appr.</mtext></mover><mi mathvariant="script">N</mi><mo stretchy="false">(</mo><mn>360</mn><mo>,</mo><msup><mn>6</mn><mn>2</mn></msup><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd><mi>P</mi><mo stretchy="false">(</mo><msub><mi>S</mi><mn>400</mn></msub><mo>≤</mo><mn>372</mn><mo stretchy="false">)</mo><mo>≈</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>97.7</mn><mo>%</mo></mtd></mtr></mtable></math>
+ <p class="note">Simulate flights and compare the histogram with the exact binomial distribution and the normal curve.</p>
  <div class="ctrl">
   <div class="row"><button id="al-board">Board one flight</button><button id="al-sim">Simulate 1,000 flights</button><button id="al-reset">Reset</button></div>
   <div class="row"><button id="al-exact" aria-pressed="false">Exact binomial</button><button id="al-norm" aria-pressed="false">Normal curve</button></div>
   <div><div class="lab"><span>Threshold <i>t</i></span><output id="al-t-o">372</output></div><input type="range" id="al-t" min="340" max="385" step="1" value="372" aria-label="Threshold t"></div>
  </div>
+ <h3>The theorem behind it</h3>
+ <p class="note">For i.i.d. <math><msub><mi>X</mi><mi>i</mi></msub></math> with mean <i>μ</i> and variance <math><msup><mi>σ</mi><mn>2</mn></msup><mo>∈</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>∞</mi><mo stretchy="false">)</mo></math>, for every <i>z</i>:</p>
+ <math display="block"><munder><mo movablelimits="false">lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><mi>P</mi><mo stretchy="false">(</mo><msub><mi>Z</mi><mi>n</mi></msub><mo>≤</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></math>
 </section>
 
 <section class="sc" data-s="6" hidden>

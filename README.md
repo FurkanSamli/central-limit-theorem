@@ -13,7 +13,7 @@ I built this while working as a student tutor for a Probability and Statistics c
 3. **Averaging.** Draw *n* values, take their mean, repeat. The histogram of the means stays centred at μ, shrinks like σ/√n and turns into a bell.
 4. **Running means.** 400 simulated students repeat an experiment 1,000 times. Every running mean settles at μ (law of large numbers), and a slice through the funnel is normally distributed (central limit theorem).
 5. **Any shape.** Exact distributions of the standardized mean Zₙ for all five machines, computed by convolution rather than simulated. A CDF view shows the largest gap to Φ.
-6. **The theorem.** An airline overbooking example: 400 tickets, each passenger shows up with p = 0.9. Simulate flights and watch the histogram grow, then compare it with the exact binomial distribution and the normal approximation P(S₄₀₀ ≤ 372) ≈ Φ(2) ≈ 97.7%.
+6. **Overbooked flight.** The theorem at work in an airline overbooking example: 400 tickets, each passenger shows up with p = 0.9. Simulate flights and watch the histogram grow, then compare it with the exact binomial distribution and the normal approximation P(S₄₀₀ ≤ 372) ≈ Φ(2) ≈ 97.7%.
 
 ### Extras
 

@@ -128,7 +128,7 @@ function alDraw() {
     }
     ctx.restore();
   } else {
-    txt('Board a flight or simulate many: each flight lands here as one block.', pb.x + pb.w / 2, pb.y + pb.h * 0.45, { size: 16, c: C.mute, a: 'center' });
+    txt('Board a flight or simulate many: each flight lands here as one block.', pb.x + pb.w * 0.42, pb.y + pb.h * 0.45, { size: 16, c: C.mute, a: 'center', halo: true });
   }
   if (AL.showExact) {
     ctx.save(); ctx.beginPath(); ctx.moveTo(m.X(k0 - 0.5), base);
@@ -157,7 +157,7 @@ function alDraw() {
 }
 
 export const theoremScene = {
-  hash: 'theorem',
+  hash: 'flight',
   init() {
     click('al-board', () => alBoard());
     click('al-sim', () => alSim(1000));
