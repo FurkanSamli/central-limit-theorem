@@ -5,7 +5,7 @@ import { clamp, dnorm, fmtInt, fmtPct, RM } from '../core/math.js';
 import { C } from '../core/theme.js';
 import { $, click, fillMachineSeg, pp, seg } from '../ui.js';
 
-const LL = { di:0, P:400, N:1000, means:null, nCur:1, t:0, play:!RM, k:30, layer:document.createElement('canvas'), ptr:0, idx:[], gk:'', drag:false, showF:true, dur:9 };
+const LL = { di:0, P:400, N:1000, means:null, nCur:1, t:0, play:false, k:30, layer:document.createElement('canvas'), ptr:0, idx:[], gk:'', drag:false, showF:true, dur:9 };
 LL.lctx = LL.layer.getContext('2d');
 function lGen() {
   const d = DISTS[LL.di], P = LL.P, N = LL.N, a = new Float32Array(P * N);
@@ -153,17 +153,18 @@ function lSetK(k) { LL.k = clamp(Math.round(k), 1, LL.N); const el = $('l-k'); e
 
 export const runningScene = {
   hash: 'running',
+  pause() { LL.play = false; lSyncPlay(); },
   init() {
     fillMachineSeg('l-m');
     lSyncPlay = pp('l-play', () => LL.play, v => { LL.play = v; if (v && LL.nCur >= LL.N) lGen(); });
-    seg('l-m', v => { LL.di = +v; lGen(); LL.play = !RM; lSyncPlay(); });
-    click('l-restart', () => { lGen(); LL.play = !RM; lSyncPlay(); });
+    seg('l-m', v => { LL.di = +v; lGen(); LL.play = false; lSyncPlay(); });
+    click('l-restart', () => { lGen(); LL.play = false; lSyncPlay(); });
     $('l-k').addEventListener('input', e => { const k = Math.round(Math.exp(+e.target.value / 1000 * Math.log(LL.N))); LL.k = clamp(k, 1, LL.N); $('l-k-o').textContent = 'n = ' + LL.k; });
     lSetK(30);
   },
   update: lUpdate, draw: lDraw,
   toggle() { LL.play = !LL.play; if (LL.play && LL.nCur >= LL.N) lGen(); lSyncPlay(); },
-  reset() { lGen(); LL.play = !RM; lSyncPlay(); },
+  reset() { lGen(); LL.play = false; lSyncPlay(); },
   onTheme() { LL.gk = ''; },
   // drag the slice along the n axis
   pointerDown(x) { const g = lGeo(); if (x < g.plot.x - 10 || x > g.plot.x + g.plot.w + 10) return false; LL.drag = true; lSetK(lMaps(g).iX(x)); return true; },

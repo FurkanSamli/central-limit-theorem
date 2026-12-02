@@ -61,7 +61,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
 .key{display:grid;gap:5px;font-size:14px;color:var(--mute);margin:0 0 16px}
 .key span{display:flex;align-items:center;gap:10px}
 .sw{width:22px;height:4px;border-radius:2px;flex:none;display:inline-block}
-.panel .credit{font-size:13px;color:var(--mute);margin:28px 0 0;line-height:1.5}
+.panel .credit{font-size:13px;color:var(--mute);margin:44px 0 4px;line-height:1.5}
 .credit a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}
 .credit a:hover{text-decoration-color:var(--teal)}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--edge)}
@@ -133,7 +133,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
  <div class="ctrl">
   <div><div class="lab"><span>Machine</span></div><div class="seg" id="a-m"></div></div>
   <div><div class="lab"><span>Draws per mean <i>n</i></span></div><div class="seg" id="a-n"><button data-v="1">1</button><button data-v="2">2</button><button data-v="5" aria-pressed="true">5</button><button data-v="10">10</button><button data-v="30">30</button><button data-v="100">100</button></div></div>
-  <div class="row"><div class="seg" id="a-mode"><button data-v="play" aria-pressed="true">Play</button><button data-v="pause">Pause</button><button data-v="fast">Fast</button></div><button id="a-norm" aria-pressed="false">Normal curve</button><button id="a-reset">Reset</button></div>
+  <div class="row"><div class="seg" id="a-mode"><button data-v="play">Play</button><button data-v="pause" aria-pressed="true">Pause</button><button data-v="fast">Fast</button></div><button id="a-norm" aria-pressed="false">Normal curve</button><button id="a-reset">Reset</button></div>
   <div><div class="lab"><span>Speed</span><output id="a-sp-o">1×</output></div><input type="range" id="a-sp" min="0" max="1000" step="1" value="200" aria-label="Speed"></div>
  </div>
  <div class="key">
@@ -193,7 +193,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
   <div><div class="lab"><span>Kind</span></div><div class="seg" id="d-kind"><button data-v="disc" aria-pressed="true">Discrete</button><button data-v="cont">Continuous</button></div></div>
   <div><div class="lab"><span>Start from</span></div><div class="seg" id="d-preset"><button data-v="humps" aria-pressed="true">Two humps</button><button data-v="skew">Skewed</button><button data-v="u">U-shape</button><button data-v="wild">Wild</button></div></div>
   <div><div class="lab"><span>Draws per mean <i>n</i></span></div><div class="seg" id="d-n"><button data-v="1">1</button><button data-v="2">2</button><button data-v="5" aria-pressed="true">5</button><button data-v="10">10</button><button data-v="30">30</button></div></div>
-  <div class="row"><div class="seg" id="d-mode"><button data-v="play" aria-pressed="true">Play</button><button data-v="pause">Pause</button><button data-v="fast">Fast</button></div><button id="d-norm" aria-pressed="false">Normal curve</button></div>
+  <div class="row"><div class="seg" id="d-mode"><button data-v="play">Play</button><button data-v="pause" aria-pressed="true">Pause</button><button data-v="fast">Fast</button></div><button id="d-norm" aria-pressed="false">Normal curve</button></div>
   <div><div class="lab"><span>Speed</span><output id="d-sp-o">1×</output></div><input type="range" id="d-sp" min="0" max="1000" step="1" value="200" aria-label="Speed"></div>
   <div class="row"><button id="d-clear">Clear</button><button id="d-reset">Reset</button></div>
  </div>
@@ -515,7 +515,7 @@ function resizeCanvas() {
 // ---- js/scenes/galton.js ----
 // Step 1: Galton board. Balls bounce left or right at each peg; the bins collect the sums.
 
-const G = { rows:12, p:0.5, speed:1, stream:!RM, showBin:false, showNorm:false, balls:[], counts:[], total:0, burst:0, acc:0, glow:new Map() };
+const G = { rows:12, p:0.5, speed:1, stream:false, showBin:false, showNorm:false, balls:[], counts:[], total:0, burst:0, acc:0, glow:new Map() };
 function gReset() { G.balls.length = 0; G.counts = new Array(G.rows + 1).fill(0); G.total = 0; G.burst = 0; G.acc = 0; G.glow.clear(); }
 gReset();
 function gGeo() {
@@ -647,8 +647,8 @@ function gDraw() {
 
 const galtonScene = {
   hash: 'galton',
+  pause() { G.stream = false; this.sync(); },
   init() {
-    G.stream = !RM;
     this.sync = pp('g-stream', () => G.stream, v => { G.stream = v; });
     click('g-fill', () => gFill(500));
     click('g-reset', () => gReset());
@@ -842,7 +842,7 @@ function valueLabel(m, x, y, size) {
 // ---- js/scenes/five-machines.js ----
 // Step 2: five random machines and the PMF or PDF of each single draw.
 
-const M = { ms: DISTS.map(newMachine), cnt:[], N:[], wait:[], run:!RM, speed:0, spd:1 };
+const M = { ms: DISTS.map(newMachine), cnt:[], N:[], wait:[], run:false, speed:0, spd:1 };
 const NB2 = 20;
 function m2Reset() {
   M.cnt = DISTS.map(d => new Array(d.type === 'disc' ? d.vals.length : NB2).fill(0));
@@ -954,6 +954,7 @@ function m2Plot(i, pb, fs) {
 
 const machinesScene = {
   hash: 'machines',
+  pause() { M.run = false; this.sync(); },
   init() {
     this.sync = pp('m-run', () => M.run, v => { M.run = v; });
     click('m-reset', () => m2Reset());
@@ -968,7 +969,7 @@ const machinesScene = {
 // ---- js/scenes/averaging.js ----
 // Step 3: draw n values, take the mean, repeat; the histogram of means becomes a bell.
 
-const A = { di:0, n:5, mode: RM ? 'pause' : 'play', phase:'idle', t:0, tokens:[], vals:[], sum:0, spawned:0, spawnT:0,
+const A = { di:0, n:5, mode: 'pause', phase:'idle', t:0, tokens:[], vals:[], sum:0, spawned:0, spawnT:0,
             avg:null, hist:null, spec:null, N:0, mean:0, m2:0, showX:true, showN:false, ymax:1, flash:0, flashBin:-1,
             m:newMachine(DISTS[0]), geo:null, dropBin:-1, spd:1 };
 function aReset() {
@@ -1190,6 +1191,7 @@ function aDraw() {
 
 const averagingScene = {
   hash: 'average',
+  pause() { if (A.mode !== 'pause') { A.mode = 'pause'; aSyncMode(); } },
   init() {
     fillMachineSeg('a-m');
     const refreshSpeed = speedSlider('a-sp', aMaxSpeed, v => { A.spd = v; });
@@ -1210,7 +1212,7 @@ const averagingScene = {
 // ---- js/scenes/running-means.js ----
 // Step 4: running means of 400 students (law of large numbers) and a draggable slice (CLT).
 
-const LL = { di:0, P:400, N:1000, means:null, nCur:1, t:0, play:!RM, k:30, layer:document.createElement('canvas'), ptr:0, idx:[], gk:'', drag:false, showF:true, dur:9 };
+const LL = { di:0, P:400, N:1000, means:null, nCur:1, t:0, play:false, k:30, layer:document.createElement('canvas'), ptr:0, idx:[], gk:'', drag:false, showF:true, dur:9 };
 LL.lctx = LL.layer.getContext('2d');
 function lGen() {
   const d = DISTS[LL.di], P = LL.P, N = LL.N, a = new Float32Array(P * N);
@@ -1358,17 +1360,18 @@ function lSetK(k) { LL.k = clamp(Math.round(k), 1, LL.N); const el = $('l-k'); e
 
 const runningScene = {
   hash: 'running',
+  pause() { LL.play = false; lSyncPlay(); },
   init() {
     fillMachineSeg('l-m');
     lSyncPlay = pp('l-play', () => LL.play, v => { LL.play = v; if (v && LL.nCur >= LL.N) lGen(); });
-    seg('l-m', v => { LL.di = +v; lGen(); LL.play = !RM; lSyncPlay(); });
-    click('l-restart', () => { lGen(); LL.play = !RM; lSyncPlay(); });
+    seg('l-m', v => { LL.di = +v; lGen(); LL.play = false; lSyncPlay(); });
+    click('l-restart', () => { lGen(); LL.play = false; lSyncPlay(); });
     $('l-k').addEventListener('input', e => { const k = Math.round(Math.exp(+e.target.value / 1000 * Math.log(LL.N))); LL.k = clamp(k, 1, LL.N); $('l-k-o').textContent = 'n = ' + LL.k; });
     lSetK(30);
   },
   update: lUpdate, draw: lDraw,
   toggle() { LL.play = !LL.play; if (LL.play && LL.nCur >= LL.N) lGen(); lSyncPlay(); },
-  reset() { lGen(); LL.play = !RM; lSyncPlay(); },
+  reset() { lGen(); LL.play = false; lSyncPlay(); },
   onTheme() { LL.gk = ''; },
   // drag the slice along the n axis
   pointerDown(x) { const g = lGeo(); if (x < g.plot.x - 10 || x > g.plot.x + g.plot.w + 10) return false; LL.drag = true; lSetK(lMaps(g).iX(x)); return true; },
@@ -1511,6 +1514,7 @@ function shPanel(d, b) {
 
 const shapesScene = {
   hash: 'shapes',
+  pause() { SH.play = false; shSync(); },
   init() {
     const playSync = pp('s-play', () => SH.play, v => { if (v && SH.n >= NMAX) SH.n = 1; SH.play = v; SH.t = 0; shSync(); });
     shSync = () => { $('s-n').value = String(SH.n); $('s-n-o').textContent = SH.n; playSync(); };
@@ -1701,7 +1705,7 @@ const theoremScene = {
 // and picks n. Each trial draws n values from it and drops their mean into the histogram
 // below, like a ball in the Galton board.
 const DR_CONT_COLS = 100;
-const DR = { kind:'disc', hd:new Float64Array(21), hc:new Float64Array(DR_CONT_COLS), n:5, mode: RM ? 'pause' : 'play', spd:1,
+const DR = { kind:'disc', hd:new Float64Array(21), hc:new Float64Array(DR_CONT_COLS), n:5, mode: 'pause', spd:1,
              showN:false, drag:false, last:-1, lastV:0, preset:'humps', st:null, cum:null, spec:null, hist:null, N:0, mean:0, m2:0,
              ymax:1, phase:'idle', t:0, vals:[], sum:0, avg:null, flash:0, flashBin:-1 };
 // discrete: one column per value -10..10; continuous: 100 thin columns of width 0.2 on [-10, 10]
@@ -1941,6 +1945,7 @@ let drSetPreset = () => {}, drSetMode = () => {};
 function drReset() { drPreset('humps'); drSetPreset('humps'); }
 const drawScene = {
   hash: 'draw',
+  pause() { if (DR.mode !== 'pause') { DR.mode = 'pause'; drSetMode(DR.mode); } },
   touchAction: 'none',
   init() {
     drSetPreset = seg('d-preset', v => { drPreset(v); });
@@ -1967,7 +1972,7 @@ const drawScene = {
 // Extra 2: the Cauchy laser, where the variance is infinite and the theorem does not apply.
 
 const CN = [1, 10, 100, 1000], CMAX = 6000, CB = 64, CR = 8;
-const CA = { play: !RM, t:0, N:5000, nCur:1, cy:null, gy:null, ang:0, a0:0, a1:0, phase:0, ph:0, hits:[], last:null,
+const CA = { play: false, t:0, N:5000, nCur:1, cy:null, gy:null, ang:0, a0:0, a1:0, phase:0, ph:0, hits:[], last:null,
              hist: CN.map(() => new Float64Array(CB)), cnt: CN.map(() => 0), out: CN.map(() => 0),
              ms: CN.map(() => new Float64Array(CMAX)), iqr: CN.map(() => null), qT:0 };
 const cauchy = () => Math.tan(Math.PI * (R() - 0.5));
@@ -2100,20 +2105,21 @@ function caDraw() {
 
 const cauchyScene = {
   hash: 'cauchy',
+  pause() { CA.play = false; caSync(); },
   init() {
     caSync = pp('c-play', () => CA.play, v => { CA.play = v; });
-    click('c-reset', () => { caReset(); CA.play = !RM; caSync(); });
+    click('c-reset', () => { caReset(); CA.play = false; caSync(); });
   },
   update: caUpdate, draw: caDraw,
   toggle() { CA.play = !CA.play; caSync(); },
-  reset() { caReset(); CA.play = !RM; caSync(); }
+  reset() { caReset(); CA.play = false; caSync(); }
 };
 
 // ---- js/main.js ----
 // Entry point: navigation between the steps, keyboard shortcuts, pointer routing,
 // the light/dark switch and the animation loop. Each scene module exports an object with
 //   hash, init(), update(dt), draw(), toggle(), reset()
-// and optionally enter(), onTheme(), touchAction and pointerDown/Move/Up handlers.
+// and optionally pause(), enter(), onTheme(), touchAction and pointerDown/Move/Up handlers.
 
 // order = order of the tabs and of the .sc panel sections in index.html
 const SCENES = [galtonScene, machinesScene, averagingScene, runningScene, shapesScene, theoremScene, drawScene, cauchyScene];
@@ -2130,6 +2136,8 @@ syncModeBtn();
 function go(i) {
   i = clamp(i, 0, SCENES.length - 1);
   if (i === cur) return;
+  // nothing runs by itself: the step you leave is paused, and every step starts paused
+  if (cur >= 0 && SCENES[cur].pause) SCENES[cur].pause();
   cur = i;
   secs.forEach((s, k) => { s.hidden = k !== i; });
   tabs.forEach((t, k) => t.setAttribute('aria-current', k === i ? 'true' : 'false'));

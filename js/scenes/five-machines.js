@@ -1,12 +1,12 @@
 // Step 2: five random machines and the PMF or PDF of each single draw.
 import { card, ctx, H, layoutGrid, mapper, muMark, polyFn, txt, W, xAxis } from '../core/canvas.js';
 import { DISTS, fmtVal } from '../core/distributions.js';
-import { clamp, fastTrials, fmtInt, R, RM, subSteps } from '../core/math.js';
+import { clamp, fastTrials, fmtInt, R, subSteps } from '../core/math.js';
 import { C } from '../core/theme.js';
 import { drawMachine, mInstant, mStart, mUpdate, newMachine, valueLabel } from '../machines.js';
 import { click, pp, seg, speedSlider } from '../ui.js';
 
-const M = { ms: DISTS.map(newMachine), cnt:[], N:[], wait:[], run:!RM, speed:0, spd:1 };
+const M = { ms: DISTS.map(newMachine), cnt:[], N:[], wait:[], run:false, speed:0, spd:1 };
 const NB2 = 20;
 function m2Reset() {
   M.cnt = DISTS.map(d => new Array(d.type === 'disc' ? d.vals.length : NB2).fill(0));
@@ -118,6 +118,7 @@ function m2Plot(i, pb, fs) {
 
 export const machinesScene = {
   hash: 'machines',
+  pause() { M.run = false; this.sync(); },
   init() {
     this.sync = pp('m-run', () => M.run, v => { M.run = v; });
     click('m-reset', () => m2Reset());

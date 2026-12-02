@@ -1,7 +1,7 @@
 // Entry point: navigation between the steps, keyboard shortcuts, pointer routing,
 // the light/dark switch and the animation loop. Each scene module exports an object with
 //   hash, init(), update(dt), draw(), toggle(), reset()
-// and optionally enter(), onTheme(), touchAction and pointerDown/Move/Up handlers.
+// and optionally pause(), enter(), onTheme(), touchAction and pointerDown/Move/Up handlers.
 import { $, click } from './ui.js';
 import { cv, ctx, fig, W, H, DPR, resizeCanvas } from './core/canvas.js';
 import { C, getMode, toggleMode } from './core/theme.js';
@@ -30,6 +30,8 @@ syncModeBtn();
 function go(i) {
   i = clamp(i, 0, SCENES.length - 1);
   if (i === cur) return;
+  // nothing runs by itself: the step you leave is paused, and every step starts paused
+  if (cur >= 0 && SCENES[cur].pause) SCENES[cur].pause();
   cur = i;
   secs.forEach((s, k) => { s.hidden = k !== i; });
   tabs.forEach((t, k) => t.setAttribute('aria-current', k === i ? 'true' : 'false'));

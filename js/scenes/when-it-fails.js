@@ -5,7 +5,7 @@ import { C } from '../core/theme.js';
 import { click, pp } from '../ui.js';
 
 const CN = [1, 10, 100, 1000], CMAX = 6000, CB = 64, CR = 8;
-const CA = { play: !RM, t:0, N:5000, nCur:1, cy:null, gy:null, ang:0, a0:0, a1:0, phase:0, ph:0, hits:[], last:null,
+const CA = { play: false, t:0, N:5000, nCur:1, cy:null, gy:null, ang:0, a0:0, a1:0, phase:0, ph:0, hits:[], last:null,
              hist: CN.map(() => new Float64Array(CB)), cnt: CN.map(() => 0), out: CN.map(() => 0),
              ms: CN.map(() => new Float64Array(CMAX)), iqr: CN.map(() => null), qT:0 };
 const cauchy = () => Math.tan(Math.PI * (R() - 0.5));
@@ -138,11 +138,12 @@ function caDraw() {
 
 export const cauchyScene = {
   hash: 'cauchy',
+  pause() { CA.play = false; caSync(); },
   init() {
     caSync = pp('c-play', () => CA.play, v => { CA.play = v; });
-    click('c-reset', () => { caReset(); CA.play = !RM; caSync(); });
+    click('c-reset', () => { caReset(); CA.play = false; caSync(); });
   },
   update: caUpdate, draw: caDraw,
   toggle() { CA.play = !CA.play; caSync(); },
-  reset() { caReset(); CA.play = !RM; caSync(); }
+  reset() { caReset(); CA.play = false; caSync(); }
 };

@@ -1,10 +1,10 @@
 // Step 1: Galton board. Balls bounce left or right at each peg; the bins collect the sums.
 import { circle, ctx, fmtTick, H, line, rr, txt, W } from '../core/canvas.js';
-import { clamp, dnorm, easeIn, fmtInt, lerp, R, RM } from '../core/math.js';
+import { clamp, dnorm, easeIn, fmtInt, lerp, R } from '../core/math.js';
 import { C } from '../core/theme.js';
 import { $, click, pp, speedSlider, tog } from '../ui.js';
 
-const G = { rows:12, p:0.5, speed:1, stream:!RM, showBin:false, showNorm:false, balls:[], counts:[], total:0, burst:0, acc:0, glow:new Map() };
+const G = { rows:12, p:0.5, speed:1, stream:false, showBin:false, showNorm:false, balls:[], counts:[], total:0, burst:0, acc:0, glow:new Map() };
 function gReset() { G.balls.length = 0; G.counts = new Array(G.rows + 1).fill(0); G.total = 0; G.burst = 0; G.acc = 0; G.glow.clear(); }
 gReset();
 function gGeo() {
@@ -136,8 +136,8 @@ function gDraw() {
 
 export const galtonScene = {
   hash: 'galton',
+  pause() { G.stream = false; this.sync(); },
   init() {
-    G.stream = !RM;
     this.sync = pp('g-stream', () => G.stream, v => { G.stream = v; });
     click('g-fill', () => gFill(500));
     click('g-reset', () => gReset());

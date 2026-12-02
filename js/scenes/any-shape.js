@@ -137,6 +137,7 @@ function shPanel(d, b) {
 
 export const shapesScene = {
   hash: 'shapes',
+  pause() { SH.play = false; shSync(); },
   init() {
     const playSync = pp('s-play', () => SH.play, v => { if (v && SH.n >= NMAX) SH.n = 1; SH.play = v; SH.t = 0; shSync(); });
     shSync = () => { $('s-n').value = String(SH.n); $('s-n-o').textContent = SH.n; playSync(); };

@@ -1,7 +1,7 @@
 // Extra 1: draw any distribution and simulate means of n draws from it.
 import { card, circle, ctx, H, mapper, muMark, polyFn, rr, tw, txt, W, xAxis } from '../core/canvas.js';
 import { binSpec } from '../core/distributions.js';
-import { clamp, dnorm, easeIn, fastTrials, fmtInt, lerp, R, RM, subSteps } from '../core/math.js';
+import { clamp, dnorm, easeIn, fastTrials, fmtInt, lerp, R, subSteps } from '../core/math.js';
 import { C } from '../core/theme.js';
 import { click, seg, speedSlider, tog } from '../ui.js';
 
@@ -9,7 +9,7 @@ import { click, seg, speedSlider, tog } from '../ui.js';
 // and picks n. Each trial draws n values from it and drops their mean into the histogram
 // below, like a ball in the Galton board.
 const DR_CONT_COLS = 100;
-const DR = { kind:'disc', hd:new Float64Array(21), hc:new Float64Array(DR_CONT_COLS), n:5, mode: RM ? 'pause' : 'play', spd:1,
+const DR = { kind:'disc', hd:new Float64Array(21), hc:new Float64Array(DR_CONT_COLS), n:5, mode: 'pause', spd:1,
              showN:false, drag:false, last:-1, lastV:0, preset:'humps', st:null, cum:null, spec:null, hist:null, N:0, mean:0, m2:0,
              ymax:1, phase:'idle', t:0, vals:[], sum:0, avg:null, flash:0, flashBin:-1 };
 // discrete: one column per value -10..10; continuous: 100 thin columns of width 0.2 on [-10, 10]
@@ -249,6 +249,7 @@ let drSetPreset = () => {}, drSetMode = () => {};
 function drReset() { drPreset('humps'); drSetPreset('humps'); }
 export const drawScene = {
   hash: 'draw',
+  pause() { if (DR.mode !== 'pause') { DR.mode = 'pause'; drSetMode(DR.mode); } },
   touchAction: 'none',
   init() {
     drSetPreset = seg('d-preset', v => { drPreset(v); });

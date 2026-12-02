@@ -1,12 +1,12 @@
 // Step 3: draw n values, take the mean, repeat; the histogram of means becomes a bell.
 import { card, circle, ctx, H, mapper, muMark, polyFn, rr, tw, txt, W, xAxis, xbar } from '../core/canvas.js';
 import { binSpec, DISTS, fmtVal } from '../core/distributions.js';
-import { clamp, dnorm, ease, fastTrials, fmtInt, lerp, R, RM, sub, subSteps } from '../core/math.js';
+import { clamp, dnorm, ease, fastTrials, fmtInt, lerp, R, sub, subSteps } from '../core/math.js';
 import { C } from '../core/theme.js';
 import { drawMachine, mIdle, mInstant, mStart, mUpdate, newMachine, valueLabel } from '../machines.js';
 import { click, fillMachineSeg, seg, speedSlider, tog } from '../ui.js';
 
-const A = { di:0, n:5, mode: RM ? 'pause' : 'play', phase:'idle', t:0, tokens:[], vals:[], sum:0, spawned:0, spawnT:0,
+const A = { di:0, n:5, mode: 'pause', phase:'idle', t:0, tokens:[], vals:[], sum:0, spawned:0, spawnT:0,
             avg:null, hist:null, spec:null, N:0, mean:0, m2:0, showX:true, showN:false, ymax:1, flash:0, flashBin:-1,
             m:newMachine(DISTS[0]), geo:null, dropBin:-1, spd:1 };
 function aReset() {
@@ -228,6 +228,7 @@ function aDraw() {
 
 export const averagingScene = {
   hash: 'average',
+  pause() { if (A.mode !== 'pause') { A.mode = 'pause'; aSyncMode(); } },
   init() {
     fillMachineSeg('a-m');
     const refreshSpeed = speedSlider('a-sp', aMaxSpeed, v => { A.spd = v; });
