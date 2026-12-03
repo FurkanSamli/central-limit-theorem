@@ -30,7 +30,7 @@ syncModeBtn();
 function go(i) {
   i = clamp(i, 0, SCENES.length - 1);
   if (i === cur) return;
-  // nothing runs by itself: the step you leave is paused, and every step starts paused
+  // the step you leave is paused; steps start paused unless their enter() starts them (Five machines)
   if (cur >= 0 && SCENES[cur].pause) SCENES[cur].pause();
   cur = i;
   secs.forEach((s, k) => { s.hidden = k !== i; });

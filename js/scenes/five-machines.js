@@ -119,6 +119,8 @@ function m2Plot(i, pb, fs) {
 export const machinesScene = {
   hash: 'machines',
   pause() { M.run = false; this.sync(); },
+  // the one step that starts by itself: the machines are the first thing to look at
+  enter() { M.run = true; this.sync(); },
   init() {
     this.sync = pp('m-run', () => M.run, v => { M.run = v; });
     click('m-reset', () => m2Reset());

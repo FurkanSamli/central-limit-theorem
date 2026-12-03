@@ -64,11 +64,21 @@ function shDraw() {
 }
 function shPanel(d, b) {
   card(b.x, b.y, b.w, b.h);
-  const fs = clamp(Math.min(b.w / 17, b.h / 14), 11, 16);
-  txt(d.short, b.x + 12, b.y + fs + 10, { size: fs, w: 700 });
-  txt(d.tex, b.x + 12, b.y + fs * 2.1 + 12, { size: fs * 0.82, c: C.mute });
-  const pb = { x: b.x + 14, y: b.y + fs * 2.1 + 26, w: b.w - 28, h: b.h - (fs * 2.1 + 26) - 30 };
-  if (pb.h < 40) return;
+  let fs, pb;
+  if (b.h < 170) {
+    // short cards (phones): name and formula on one line, so the plot keeps its height
+    fs = clamp(b.w / 15, 11, 13);
+    txt(d.short, b.x + 12, b.y + fs + 9, { size: fs, w: 700 });
+    const tx = b.x + 12 + tw(d.short, fs, 700) + 8;
+    if (tx + tw(d.tex, fs * 0.82) < b.x + b.w - 10) txt(d.tex, tx, b.y + fs + 9, { size: fs * 0.82, c: C.mute });
+    pb = { x: b.x + 12, y: b.y + fs + 20, w: b.w - 24, h: b.h - (fs + 20) - 22 };
+  } else {
+    fs = clamp(Math.min(b.w / 17, b.h / 14), 11, 16);
+    txt(d.short, b.x + 12, b.y + fs + 10, { size: fs, w: 700 });
+    txt(d.tex, b.x + 12, b.y + fs * 2.1 + 12, { size: fs * 0.82, c: C.mute });
+    pb = { x: b.x + 14, y: b.y + fs * 2.1 + 26, w: b.w - 28, h: b.h - (fs * 2.1 + 26) - 30 };
+  }
+  if (pb.h < 30) return;
   const n = SH.n, E = exact(d)[n - 1], s = d.s / Math.sqrt(n);
   const x0 = SH.std ? -4 : d.range[0], x1 = SH.std ? 4 : d.range[1];
   const toX = v => SH.std ? (v / n - d.mu) / s : v / n;

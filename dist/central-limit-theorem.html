@@ -523,9 +523,13 @@ const G = { rows:12, p:0.5, speed:1, stream:false, showBin:false, showNorm:false
 function gReset() { G.balls.length = 0; G.counts = new Array(G.rows + 1).fill(0); G.total = 0; G.burst = 0; G.acc = 0; G.glow.clear(); }
 gReset();
 function gGeo() {
-  const top = 30, bottom = 46, mx = 18, n = G.rows;
-  const aw = W - 2 * mx, ah = H - top - bottom;
-  const dx = Math.min(aw / (n + 2.2), ah * 0.6 / (n * 0.74 + 1.7), 72);
+  const bottom = 46, mx = 18, n = G.rows, aw = W - 2 * mx;
+  let top = 30;
+  const fit = t => Math.min(aw / (n + 2.2), (H - t - bottom) * 0.6 / (n * 0.74 + 1.7), 72);
+  let dx = fit(top);
+  // the board frame reaches about 0.43*dx above the first peg; when it is wide enough to
+  // run under the ball counter (phones), move it down so the counter sits above it
+  if (W / 2 - (n / 2 + 1.1) * dx < 150) { top = 46 + 0.43 * dx; dx = fit(top); }
   const dy = dx * 0.74, cx = W / 2, y0 = top + dx * 1.35;
   const binTop = y0 + (n - 1) * dy + dy * 1.15;
   return { dx, dy, cx, y0, binTop, binBot: H - bottom, pegR: Math.max(1.8, dx * 0.08), ballR: Math.max(2.2, dx * 0.13) };
@@ -959,6 +963,8 @@ function m2Plot(i, pb, fs) {
 const machinesScene = {
   hash: 'machines',
   pause() { M.run = false; this.sync(); },
+  // the one step that starts by itself: the machines are the first thing to look at
+  enter() { M.run = true; this.sync(); },
   init() {
     this.sync = pp('m-run', () => M.run, v => { M.run = v; });
     click('m-reset', () => m2Reset());
@@ -1445,11 +1451,21 @@ function shDraw() {
 }
 function shPanel(d, b) {
   card(b.x, b.y, b.w, b.h);
-  const fs = clamp(Math.min(b.w / 17, b.h / 14), 11, 16);
-  txt(d.short, b.x + 12, b.y + fs + 10, { size: fs, w: 700 });
-  txt(d.tex, b.x + 12, b.y + fs * 2.1 + 12, { size: fs * 0.82, c: C.mute });
-  const pb = { x: b.x + 14, y: b.y + fs * 2.1 + 26, w: b.w - 28, h: b.h - (fs * 2.1 + 26) - 30 };
-  if (pb.h < 40) return;
+  let fs, pb;
+  if (b.h < 170) {
+    // short cards (phones): name and formula on one line, so the plot keeps its height
+    fs = clamp(b.w / 15, 11, 13);
+    txt(d.short, b.x + 12, b.y + fs + 9, { size: fs, w: 700 });
+    const tx = b.x + 12 + tw(d.short, fs, 700) + 8;
+    if (tx + tw(d.tex, fs * 0.82) < b.x + b.w - 10) txt(d.tex, tx, b.y + fs + 9, { size: fs * 0.82, c: C.mute });
+    pb = { x: b.x + 12, y: b.y + fs + 20, w: b.w - 24, h: b.h - (fs + 20) - 22 };
+  } else {
+    fs = clamp(Math.min(b.w / 17, b.h / 14), 11, 16);
+    txt(d.short, b.x + 12, b.y + fs + 10, { size: fs, w: 700 });
+    txt(d.tex, b.x + 12, b.y + fs * 2.1 + 12, { size: fs * 0.82, c: C.mute });
+    pb = { x: b.x + 14, y: b.y + fs * 2.1 + 26, w: b.w - 28, h: b.h - (fs * 2.1 + 26) - 30 };
+  }
+  if (pb.h < 30) return;
   const n = SH.n, E = exact(d)[n - 1], s = d.s / Math.sqrt(n);
   const x0 = SH.std ? -4 : d.range[0], x1 = SH.std ? 4 : d.range[1];
   const toX = v => SH.std ? (v / n - d.mu) / s : v / n;
@@ -2143,7 +2159,7 @@ syncModeBtn();
 function go(i) {
   i = clamp(i, 0, SCENES.length - 1);
   if (i === cur) return;
-  // nothing runs by itself: the step you leave is paused, and every step starts paused
+  // the step you leave is paused; steps start paused unless their enter() starts them (Five machines)
   if (cur >= 0 && SCENES[cur].pause) SCENES[cur].pause();
   cur = i;
   secs.forEach((s, k) => { s.hidden = k !== i; });

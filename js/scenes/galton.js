@@ -8,9 +8,13 @@ const G = { rows:12, p:0.5, speed:1, stream:false, showBin:false, showNorm:false
 function gReset() { G.balls.length = 0; G.counts = new Array(G.rows + 1).fill(0); G.total = 0; G.burst = 0; G.acc = 0; G.glow.clear(); }
 gReset();
 function gGeo() {
-  const top = 30, bottom = 46, mx = 18, n = G.rows;
-  const aw = W - 2 * mx, ah = H - top - bottom;
-  const dx = Math.min(aw / (n + 2.2), ah * 0.6 / (n * 0.74 + 1.7), 72);
+  const bottom = 46, mx = 18, n = G.rows, aw = W - 2 * mx;
+  let top = 30;
+  const fit = t => Math.min(aw / (n + 2.2), (H - t - bottom) * 0.6 / (n * 0.74 + 1.7), 72);
+  let dx = fit(top);
+  // the board frame reaches about 0.43*dx above the first peg; when it is wide enough to
+  // run under the ball counter (phones), move it down so the counter sits above it
+  if (W / 2 - (n / 2 + 1.1) * dx < 150) { top = 46 + 0.43 * dx; dx = fit(top); }
   const dy = dx * 0.74, cx = W / 2, y0 = top + dx * 1.35;
   const binTop = y0 + (n - 1) * dy + dy * 1.15;
   return { dx, dy, cx, y0, binTop, binBot: H - bottom, pegR: Math.max(1.8, dx * 0.08), ballR: Math.max(2.2, dx * 0.13) };
