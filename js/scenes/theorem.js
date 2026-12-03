@@ -87,7 +87,7 @@ function alDraw() {
     txt(t1, P.x, P.y - 12, { size: 16, w: 600, c: C.mute });
     const w1 = tw(t1, 16, 600);
     txt(AL.S + ' of 400 showed up', P.x + w1, P.y - 12, { size: 16, w: 700, c: C.data });
-    if (!AL.boarding) txt((400 - AL.S) + ' empty seats', P.x + P.w, P.y - 12, { size: 15, c: C.mute, a: 'right' });
+    if (!AL.boarding && P.w > 560) txt((400 - AL.S) + ' empty seats', P.x + P.w, P.y - 12, { size: 15, c: C.mute, a: 'right' });
   }
   alDrawPlane(P);
   // readouts
@@ -143,8 +143,8 @@ function alDraw() {
   ctx.save(); ctx.strokeStyle = C.ink; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5; line(m.X(t), pb.y, m.X(t), pb.y + pb.h); ctx.restore();
   txt('t = ' + t, m.X(t) + 6, pb.y + 14, { size: 14, w: 700, c: C.ink, halo: true });
   xAxis(m, { ticks: [330, 340, 350, 360, 370, 380, 390] });
-  txt('number of passengers who show up', pb.x + pb.w, pb.y + pb.h + 40, { size: 13, c: C.dim, a: 'right' });
-  if (AL.flights) txt(unit >= 7 ? 'each block: one simulated flight' : 'bars: share of ' + fmtInt(AL.flights) + ' simulated flights', pb.x, pb.y + pb.h + 40, { size: 13, c: C.dim });
+  if (pb.w > 560) txt('number of passengers who show up', pb.x + pb.w, pb.y + pb.h + 40, { size: 13, c: C.dim, a: 'right' });
+  if (AL.flights) txt(unit >= 7 ? 'each block: one simulated flight' : 'bars: share of ' + fmtInt(AL.flights) + (AL.flights === 1 ? ' simulated flight' : ' simulated flights'), pb.x, pb.y + pb.h + 40, { size: 13, c: C.dim });
   // dropping flight
   if (AL.drop) {
     const q = easeIn(clamp(AL.drop.t, 0, 1)), ex2 = m.X(AL.drop.S);

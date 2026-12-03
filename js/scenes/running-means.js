@@ -145,8 +145,8 @@ function lDraw() {
   ctx.strokeStyle = C.k(0.4); ctx.setLineDash([4, 5]); line(sd.x, Y2(d.mu), sd.x + sd.w, Y2(d.mu)); ctx.setLineDash([]);
   ctx.restore();
   txt('slice at n = ' + kk, sd.x, sd.y - 14, { size: 15, w: 700 });
-  const fs = sd.w < 170 ? 12 : 13;
-  txt('sd ' + sdv.toFixed(3) + '  vs  σ/√n ' + s.toFixed(3), sd.x, sd.y + sd.h + 22, { size: fs, c: C.mute });
+  const fs = sd.w < 170 ? 11 : 13;
+  txt(sd.w < 170 ? 'sd ' + sdv.toFixed(2) + ' · σ/√n ' + s.toFixed(2) : 'sd ' + sdv.toFixed(3) + '  vs  σ/√n ' + s.toFixed(3), sd.x, sd.y + sd.h + 22, { size: fs, c: C.mute });
   txt('inside funnel: ' + fmtPct(inside / P), sd.x, sd.y + sd.h + 41, { size: fs, c: C.mute });
 }
 function lSetK(k) { LL.k = clamp(Math.round(k), 1, LL.N); const el = $('l-k'); el.value = String(Math.round(Math.log(LL.k) / Math.log(LL.N) * 1000)); $('l-k-o').textContent = 'n = ' + LL.k; }

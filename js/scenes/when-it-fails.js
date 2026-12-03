@@ -93,7 +93,7 @@ function caDrawLaser(b) {
 }
 function caDrawRun(b) {
   card(b.x, b.y, b.w, b.h);
-  txt('Running mean of one long sequence', b.x + 14, b.y + 24, { size: 15, w: 700 });
+  txt(b.w > 330 ? 'Running mean of one long sequence' : 'Running mean', b.x + 14, b.y + 24, { size: 15, w: 700 });
   if (b.w > 460) {
     txt('laser hits: never settles', b.x + b.w - 14, b.y + 24, { size: 13, w: 700, c: C.data, a: 'right' });
     txt('Galton bounces ±1: settle at 0', b.x + b.w - 14, b.y + 42, { size: 13, w: 700, c: C.mute, a: 'right' });
@@ -104,7 +104,7 @@ function caDrawRun(b) {
   for (const v of [-4, -2, 2, 4]) { line(p.x, Y(v), p.x + p.w, Y(v)); txt(String(v).replace('-', '−'), p.x - 8, Y(v), { size: 12, c: C.mute, a: 'right', b: 'middle' }); }
   ctx.save(); ctx.strokeStyle = C.k(0.45); ctx.setLineDash([4, 5]); line(p.x, Y(0), p.x + p.w, Y(0)); ctx.restore();
   txt('0', p.x - 8, Y(0), { size: 12, c: C.mute, a: 'right', b: 'middle' });
-  for (const n of [1, 10, 100, 1000, 5000]) txt(fmtInt(n), X(n), p.y + p.h + 8, { size: 12, c: C.mute, a: 'center', b: 'top' });
+  for (const n of (p.w > 260 ? [1, 10, 100, 1000, 5000] : [1, 10, 100, 5000])) txt(fmtInt(n), X(n), p.y + p.h + 8, { size: 12, c: C.mute, a: 'center', b: 'top' });
   const last = Math.max(1, Math.floor(CA.nCur));
   ctx.save(); ctx.beginPath(); ctx.rect(p.x, p.y - 2, p.w, p.h + 4); ctx.clip();
   for (const [arr, col, lw] of [[CA.gy, C.k(0.45), 1.5], [CA.cy, C.data, 1.8]]) {

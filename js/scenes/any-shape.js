@@ -53,10 +53,12 @@ function shUpdate(dt) {
 function shDraw() {
   const hb = clamp(H * 0.13, 58, 92);
   txt('n = ' + SH.n, 18, hb * 0.68, { size: clamp(hb * 0.6, 30, 56), w: 700 });
-  const lw = tw('n = 50', clamp(hb * 0.6, 30, 56), 700) + 40;
-  const sub1 = SH.std ? 'standardized mean Zₙ, exact distribution' : 'mean of n draws, exact distribution';
-  txt(sub1, 18 + lw, hb * 0.46, { size: 15, w: 600, c: C.ink });
-  txt(SH.view === 'pdf' ? 'teal: exact distribution · coral: normal curve N(0, 1)' : 'teal: CDF of Zₙ · coral: Φ · black: largest gap', 18 + lw, hb * 0.46 + 22, { size: 14, c: C.mute });
+  const lw = tw('n = 50', clamp(hb * 0.6, 30, 56), 700) + (W < 600 ? 18 : 40);
+  const narrow = W - lw < 440;
+  const sub1 = narrow ? 'exact distribution of Zₙ' : SH.std ? 'standardized mean Zₙ, exact distribution' : 'mean of n draws, exact distribution';
+  const leg = SH.view === 'pdf' ? (narrow ? 'teal: exact · coral: N(0, 1)' : 'teal: exact distribution · coral: normal curve N(0, 1)') : (narrow ? 'teal: Fₙ · coral: Φ · black: gap' : 'teal: CDF of Zₙ · coral: Φ · black: largest gap');
+  txt(sub1, 18 + lw, hb * 0.46, { size: narrow ? 13 : 15, w: 600, c: C.ink });
+  txt(leg, 18 + lw, hb * 0.46 + (narrow ? 18 : 22), { size: narrow ? 12 : 14, c: C.mute });
   const boxes = layoutGrid(5, { x: 14, y: hb, w: W - 28, h: H - hb - 14 }, 12, 1.25);
   boxes.forEach((b, i) => shPanel(DISTS[i], b));
 }

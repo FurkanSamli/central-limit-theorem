@@ -68,13 +68,17 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
 @media (max-width:820px){
  body{display:block;overflow:auto;height:auto}
  html{height:auto}
- .top{padding:0 12px}
- .top h1{padding:10px 0 0;flex:1}
- .tabs{order:3;width:100%}
- .tab{min-height:44px;padding:0 9px}
+ /* phone header: title and theme button on one row, the steps as one swipeable strip below */
+ .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0;padding:0;position:sticky;top:0;z-index:5}
+ .top h1{padding:12px 16px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mode{margin:0 12px 0 0;grid-row:1;grid-column:2}
+ .tabs{grid-row:2;grid-column:1 / -1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 8px;border-top:1px solid var(--edge);scroll-behavior:smooth}
+ .tabs::-webkit-scrollbar{display:none}
+ .tab{flex:none;min-height:46px;padding:0 12px;white-space:nowrap}
+ .tabsep{flex:none}
  .stage{display:flex;flex-direction:column}
- .fig{height:64vh;min-height:380px;order:-1}
- .panel{border-right:0;border-top:1px solid var(--edge);overflow:visible}
+ .fig{height:68svh;min-height:420px;max-height:760px;order:-1}
+ .panel{border-right:0;border-top:1px solid var(--edge);overflow:visible;padding:22px 18px}
  h2{font-size:26px}
 }
 </style>
@@ -1352,8 +1356,8 @@ function lDraw() {
   ctx.strokeStyle = C.k(0.4); ctx.setLineDash([4, 5]); line(sd.x, Y2(d.mu), sd.x + sd.w, Y2(d.mu)); ctx.setLineDash([]);
   ctx.restore();
   txt('slice at n = ' + kk, sd.x, sd.y - 14, { size: 15, w: 700 });
-  const fs = sd.w < 170 ? 12 : 13;
-  txt('sd ' + sdv.toFixed(3) + '  vs  σ/√n ' + s.toFixed(3), sd.x, sd.y + sd.h + 22, { size: fs, c: C.mute });
+  const fs = sd.w < 170 ? 11 : 13;
+  txt(sd.w < 170 ? 'sd ' + sdv.toFixed(2) + ' · σ/√n ' + s.toFixed(2) : 'sd ' + sdv.toFixed(3) + '  vs  σ/√n ' + s.toFixed(3), sd.x, sd.y + sd.h + 22, { size: fs, c: C.mute });
   txt('inside funnel: ' + fmtPct(inside / P), sd.x, sd.y + sd.h + 41, { size: fs, c: C.mute });
 }
 function lSetK(k) { LL.k = clamp(Math.round(k), 1, LL.N); const el = $('l-k'); el.value = String(Math.round(Math.log(LL.k) / Math.log(LL.N) * 1000)); $('l-k-o').textContent = 'n = ' + LL.k; }
@@ -1430,10 +1434,12 @@ function shUpdate(dt) {
 function shDraw() {
   const hb = clamp(H * 0.13, 58, 92);
   txt('n = ' + SH.n, 18, hb * 0.68, { size: clamp(hb * 0.6, 30, 56), w: 700 });
-  const lw = tw('n = 50', clamp(hb * 0.6, 30, 56), 700) + 40;
-  const sub1 = SH.std ? 'standardized mean Zₙ, exact distribution' : 'mean of n draws, exact distribution';
-  txt(sub1, 18 + lw, hb * 0.46, { size: 15, w: 600, c: C.ink });
-  txt(SH.view === 'pdf' ? 'teal: exact distribution · coral: normal curve N(0, 1)' : 'teal: CDF of Zₙ · coral: Φ · black: largest gap', 18 + lw, hb * 0.46 + 22, { size: 14, c: C.mute });
+  const lw = tw('n = 50', clamp(hb * 0.6, 30, 56), 700) + (W < 600 ? 18 : 40);
+  const narrow = W - lw < 440;
+  const sub1 = narrow ? 'exact distribution of Zₙ' : SH.std ? 'standardized mean Zₙ, exact distribution' : 'mean of n draws, exact distribution';
+  const leg = SH.view === 'pdf' ? (narrow ? 'teal: exact · coral: N(0, 1)' : 'teal: exact distribution · coral: normal curve N(0, 1)') : (narrow ? 'teal: Fₙ · coral: Φ · black: gap' : 'teal: CDF of Zₙ · coral: Φ · black: largest gap');
+  txt(sub1, 18 + lw, hb * 0.46, { size: narrow ? 13 : 15, w: 600, c: C.ink });
+  txt(leg, 18 + lw, hb * 0.46 + (narrow ? 18 : 22), { size: narrow ? 12 : 14, c: C.mute });
   const boxes = layoutGrid(5, { x: 14, y: hb, w: W - 28, h: H - hb - 14 }, 12, 1.25);
   boxes.forEach((b, i) => shPanel(DISTS[i], b));
 }
@@ -1614,7 +1620,7 @@ function alDraw() {
     txt(t1, P.x, P.y - 12, { size: 16, w: 600, c: C.mute });
     const w1 = tw(t1, 16, 600);
     txt(AL.S + ' of 400 showed up', P.x + w1, P.y - 12, { size: 16, w: 700, c: C.data });
-    if (!AL.boarding) txt((400 - AL.S) + ' empty seats', P.x + P.w, P.y - 12, { size: 15, c: C.mute, a: 'right' });
+    if (!AL.boarding && P.w > 560) txt((400 - AL.S) + ' empty seats', P.x + P.w, P.y - 12, { size: 15, c: C.mute, a: 'right' });
   }
   alDrawPlane(P);
   // readouts
@@ -1670,8 +1676,8 @@ function alDraw() {
   ctx.save(); ctx.strokeStyle = C.ink; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5; line(m.X(t), pb.y, m.X(t), pb.y + pb.h); ctx.restore();
   txt('t = ' + t, m.X(t) + 6, pb.y + 14, { size: 14, w: 700, c: C.ink, halo: true });
   xAxis(m, { ticks: [330, 340, 350, 360, 370, 380, 390] });
-  txt('number of passengers who show up', pb.x + pb.w, pb.y + pb.h + 40, { size: 13, c: C.dim, a: 'right' });
-  if (AL.flights) txt(unit >= 7 ? 'each block: one simulated flight' : 'bars: share of ' + fmtInt(AL.flights) + ' simulated flights', pb.x, pb.y + pb.h + 40, { size: 13, c: C.dim });
+  if (pb.w > 560) txt('number of passengers who show up', pb.x + pb.w, pb.y + pb.h + 40, { size: 13, c: C.dim, a: 'right' });
+  if (AL.flights) txt(unit >= 7 ? 'each block: one simulated flight' : 'bars: share of ' + fmtInt(AL.flights) + (AL.flights === 1 ? ' simulated flight' : ' simulated flights'), pb.x, pb.y + pb.h + 40, { size: 13, c: C.dim });
   // dropping flight
   if (AL.drop) {
     const q = easeIn(clamp(AL.drop.t, 0, 1)), ex2 = m.X(AL.drop.S);
@@ -1810,7 +1816,7 @@ function drGeo() {
   const top = { x: pad, y: pad, w: W - 2 * pad, h: th };
   const bot = { x: pad, y: pad * 2 + th, w: W - 2 * pad, h: H - th - 3 * pad };
   return { top, bot, dp: { x: top.x + 56, y: top.y + 58, w: top.w - 78, h: Math.max(40, top.h - 58 - 34) },
-           mp: { x: bot.x + 56, y: bot.y + 78, w: bot.w - 78, h: Math.max(40, bot.h - 78 - 34) } };
+           mp: { x: bot.x + 56, y: bot.y + (W < 600 ? 90 : 78), w: bot.w - 78, h: Math.max(40, bot.h - (W < 600 ? 90 : 78) - 34) } };
 }
 function drPointer(x, y, down) {
   const b = drGeo().dp, h = drCols();
@@ -1906,8 +1912,9 @@ function drDraw() {
   }
   if (DR.N > 1) {
     const sd = Math.sqrt(DR.m2 / (DR.N - 1));
-    const line2 = fmtInt(DR.N) + ' means    their average ' + DR.mean.toFixed(2) + ' (μ = ' + st.m.toFixed(2) + ')    their sd ' + sd.toFixed(2) + ' (σ/√n = ' + s.toFixed(2) + ')';
-    txt(line2, g.bot.x + 22, g.bot.y + 52, { size: tw(line2, 13, 500) < g.bot.w - 44 ? 13 : 11, c: C.mute });
+    const a1 = fmtInt(DR.N) + ' means    their average ' + DR.mean.toFixed(2) + ' (μ = ' + st.m.toFixed(2) + ')', a2 = 'their sd ' + sd.toFixed(2) + ' (σ/√n = ' + s.toFixed(2) + ')';
+    if (tw(a1 + '    ' + a2, 13, 500) < g.bot.w - 44) txt(a1 + '    ' + a2, g.bot.x + 22, g.bot.y + 52, { size: 13, c: C.mute });
+    else { txt(a1, g.bot.x + 22, g.bot.y + 48, { size: 11, c: C.mute }); txt(a2, g.bot.x + 22, g.bot.y + 62, { size: 11, c: C.mute }); }
   } else txt(DR.mode === 'pause' ? 'Press Play to start drawing samples.' : 'Each mean drops in here, like a ball in the Galton board.', g.bot.x + 22, g.bot.y + 52, { size: 13, c: C.dim });
   const mm = mapper(g.mp, x0, x1, 0, DR.ymax);
   const sp = DR.spec, base = mm.Y(0);
@@ -2060,7 +2067,7 @@ function caDrawLaser(b) {
 }
 function caDrawRun(b) {
   card(b.x, b.y, b.w, b.h);
-  txt('Running mean of one long sequence', b.x + 14, b.y + 24, { size: 15, w: 700 });
+  txt(b.w > 330 ? 'Running mean of one long sequence' : 'Running mean', b.x + 14, b.y + 24, { size: 15, w: 700 });
   if (b.w > 460) {
     txt('laser hits: never settles', b.x + b.w - 14, b.y + 24, { size: 13, w: 700, c: C.data, a: 'right' });
     txt('Galton bounces ±1: settle at 0', b.x + b.w - 14, b.y + 42, { size: 13, w: 700, c: C.mute, a: 'right' });
@@ -2071,7 +2078,7 @@ function caDrawRun(b) {
   for (const v of [-4, -2, 2, 4]) { line(p.x, Y(v), p.x + p.w, Y(v)); txt(String(v).replace('-', '−'), p.x - 8, Y(v), { size: 12, c: C.mute, a: 'right', b: 'middle' }); }
   ctx.save(); ctx.strokeStyle = C.k(0.45); ctx.setLineDash([4, 5]); line(p.x, Y(0), p.x + p.w, Y(0)); ctx.restore();
   txt('0', p.x - 8, Y(0), { size: 12, c: C.mute, a: 'right', b: 'middle' });
-  for (const n of [1, 10, 100, 1000, 5000]) txt(fmtInt(n), X(n), p.y + p.h + 8, { size: 12, c: C.mute, a: 'center', b: 'top' });
+  for (const n of (p.w > 260 ? [1, 10, 100, 1000, 5000] : [1, 10, 100, 5000])) txt(fmtInt(n), X(n), p.y + p.h + 8, { size: 12, c: C.mute, a: 'center', b: 'top' });
   const last = Math.max(1, Math.floor(CA.nCur));
   ctx.save(); ctx.beginPath(); ctx.rect(p.x, p.y - 2, p.w, p.h + 4); ctx.clip();
   for (const [arr, col, lw] of [[CA.gy, C.k(0.45), 1.5], [CA.cy, C.data, 1.8]]) {
@@ -2141,6 +2148,9 @@ function go(i) {
   cur = i;
   secs.forEach((s, k) => { s.hidden = k !== i; });
   tabs.forEach((t, k) => t.setAttribute('aria-current', k === i ? 'true' : 'false'));
+  // on a phone the steps are a swipeable strip: keep the current one in view
+  const strip = tabs[i].parentElement;
+  if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: tabs[i].offsetLeft - strip.clientWidth / 2 + tabs[i].offsetWidth / 2 });
   if (SCENES[i].enter) SCENES[i].enter();
   $('panel').scrollTop = 0;
   cv.style.touchAction = SCENES[i].touchAction || 'pan-y';

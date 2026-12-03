@@ -114,7 +114,7 @@ function drGeo() {
   const top = { x: pad, y: pad, w: W - 2 * pad, h: th };
   const bot = { x: pad, y: pad * 2 + th, w: W - 2 * pad, h: H - th - 3 * pad };
   return { top, bot, dp: { x: top.x + 56, y: top.y + 58, w: top.w - 78, h: Math.max(40, top.h - 58 - 34) },
-           mp: { x: bot.x + 56, y: bot.y + 78, w: bot.w - 78, h: Math.max(40, bot.h - 78 - 34) } };
+           mp: { x: bot.x + 56, y: bot.y + (W < 600 ? 90 : 78), w: bot.w - 78, h: Math.max(40, bot.h - (W < 600 ? 90 : 78) - 34) } };
 }
 function drPointer(x, y, down) {
   const b = drGeo().dp, h = drCols();
@@ -210,8 +210,9 @@ function drDraw() {
   }
   if (DR.N > 1) {
     const sd = Math.sqrt(DR.m2 / (DR.N - 1));
-    const line2 = fmtInt(DR.N) + ' means    their average ' + DR.mean.toFixed(2) + ' (μ = ' + st.m.toFixed(2) + ')    their sd ' + sd.toFixed(2) + ' (σ/√n = ' + s.toFixed(2) + ')';
-    txt(line2, g.bot.x + 22, g.bot.y + 52, { size: tw(line2, 13, 500) < g.bot.w - 44 ? 13 : 11, c: C.mute });
+    const a1 = fmtInt(DR.N) + ' means    their average ' + DR.mean.toFixed(2) + ' (μ = ' + st.m.toFixed(2) + ')', a2 = 'their sd ' + sd.toFixed(2) + ' (σ/√n = ' + s.toFixed(2) + ')';
+    if (tw(a1 + '    ' + a2, 13, 500) < g.bot.w - 44) txt(a1 + '    ' + a2, g.bot.x + 22, g.bot.y + 52, { size: 13, c: C.mute });
+    else { txt(a1, g.bot.x + 22, g.bot.y + 48, { size: 11, c: C.mute }); txt(a2, g.bot.x + 22, g.bot.y + 62, { size: 11, c: C.mute }); }
   } else txt(DR.mode === 'pause' ? 'Press Play to start drawing samples.' : 'Each mean drops in here, like a ball in the Galton board.', g.bot.x + 22, g.bot.y + 52, { size: 13, c: C.dim });
   const mm = mapper(g.mp, x0, x1, 0, DR.ymax);
   const sp = DR.spec, base = mm.Y(0);

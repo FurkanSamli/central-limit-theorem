@@ -35,6 +35,9 @@ function go(i) {
   cur = i;
   secs.forEach((s, k) => { s.hidden = k !== i; });
   tabs.forEach((t, k) => t.setAttribute('aria-current', k === i ? 'true' : 'false'));
+  // on a phone the steps are a swipeable strip: keep the current one in view
+  const strip = tabs[i].parentElement;
+  if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: tabs[i].offsetLeft - strip.clientWidth / 2 + tabs[i].offsetWidth / 2 });
   if (SCENES[i].enter) SCENES[i].enter();
   $('panel').scrollTop = 0;
   cv.style.touchAction = SCENES[i].touchAction || 'pan-y';
