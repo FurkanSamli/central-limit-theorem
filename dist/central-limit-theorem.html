@@ -44,6 +44,8 @@ h2{font-size:30px;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;font-we
 .panel p{margin:0 0 14px}
 .note{color:var(--mute);font-size:15px}
 math{font-size:1.06em}
+.inkname::before{content:"black"}
+:root[data-mode=dark] .inkname::before{content:"white"}
 math[display=block]{margin:4px 0 16px;padding:12px 10px;background:var(--surface);border-radius:8px;overflow-x:auto;overflow-y:hidden}
 .ctrl{margin:6px 0 18px;display:grid;gap:14px}
 .lab{font-size:13px;font-weight:600;color:var(--mute);display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
@@ -150,7 +152,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:30px;margin:0}
 <section class="sc" data-s="3" hidden>
  <p class="step">Step 4 of 6</p>
  <h2>Running means</h2>
- <p>400 students repeat the experiment 1,000 times and track their running mean. The white line follows one of these students. For large <i>n</i> the lines approach <i>μ</i>: the law of large numbers.</p>
+ <p>400 students repeat the experiment 1,000 times and track their running mean. The <span class="inkname"></span> line follows one of these students. For large <i>n</i> the lines approach <i>μ</i>: the law of large numbers.</p>
  <p>Drag the slice. Across the funnel, the means become more and more normally distributed: the central limit theorem.</p>
  <div class="ctrl">
   <div><div class="lab"><span>Machine</span></div><div class="seg" id="l-m"></div></div>

@@ -30,6 +30,8 @@ h2{font-size:30px;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;font-we
 .panel p{margin:0 0 14px}
 .note{color:var(--mute);font-size:15px}
 math{font-size:1.06em}
+.inkname::before{content:"black"}
+:root[data-mode=dark] .inkname::before{content:"white"}
 math[display=block]{margin:4px 0 16px;padding:12px 10px;background:var(--surface);border-radius:8px;overflow-x:auto;overflow-y:hidden}
 .ctrl{margin:6px 0 18px;display:grid;gap:14px}
 .lab{font-size:13px;font-weight:600;color:var(--mute);display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
