@@ -96,7 +96,7 @@ function caDrawRun(b) {
   txt(b.w > 330 ? 'Running mean of one long sequence' : 'Running mean', b.x + 14, b.y + 24, { size: 15, w: 700 });
   if (b.w > 460) {
     txt('laser hits: never settles', b.x + b.w - 14, b.y + 24, { size: 13, w: 700, c: C.data, a: 'right' });
-    txt('Galton bounces ±1: settle at 0', b.x + b.w - 14, b.y + 42, { size: 13, w: 700, c: C.mute, a: 'right' });
+    txt('Galton bounces ±1: approach 0', b.x + b.w - 14, b.y + 42, { size: 13, w: 700, c: C.mute, a: 'right' });
   }
   const p = { x: b.x + 40, y: b.y + 56, w: b.w - 56, h: b.h - 56 - 34 };
   const lnN = Math.log(CA.N), X = n => p.x + Math.log(n) / lnN * p.w, Y = v => p.y + p.h / 2 - v / 5 * (p.h / 2);

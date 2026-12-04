@@ -80,8 +80,8 @@
 <section class="sc" data-s="3" hidden>
  <p class="step">Step 4 of 6</p>
  <h2>Running means</h2>
- <p>400 students repeat the experiment 1,000 times and track their running mean. Every line settles at <i>μ</i>: the law of large numbers.</p>
- <p>Drag the slice. Across the funnel the means are normally distributed: the central limit theorem.</p>
+ <p>400 students repeat the experiment 1,000 times and track their running mean. The white line follows one of these students. For large <i>n</i> the lines approach <i>μ</i>: the law of large numbers.</p>
+ <p>Drag the slice. Across the funnel, the means become more and more normally distributed: the central limit theorem.</p>
  <div class="ctrl">
   <div><div class="lab"><span>Machine</span></div><div class="seg" id="l-m"></div></div>
   <div class="row"><button id="l-play" aria-pressed="false">Pause</button><button id="l-restart">Reset</button></div>
@@ -136,7 +136,7 @@
 <section class="sc" data-s="7" hidden>
  <p class="step">Extra 2 of 2</p>
  <h2>When the theorem fails</h2>
- <p>A laser pointer turns to a random angle and we record where it hits the wall. Most hits land near the middle, but now and then one lands extremely far away.</p>
+ <p>A laser pointer turns to a random angle and we record where it hits the wall. Most hits land near the middle, but if the angle is close to <i>π</i>/2 or −<i>π</i>/2, the beam runs almost parallel to the wall and lands extremely far away.</p>
  <math display="block"><mi>X</mi><mo>=</mo><mi>tan</mi><mspace width="0.2em"></mspace><mi mathvariant="normal">Θ</mi><mo>,</mo><mspace width="0.7em"></mspace><mi mathvariant="normal">Θ</mi><mo>∼</mo><mi>U</mi><mo stretchy="false">(</mo><mo>−</mo><mfrac><mi>π</mi><mn>2</mn></mfrac><mo>,</mo><mfrac><mi>π</mi><mn>2</mn></mfrac><mo stretchy="false">)</mo></math>
  <p>This is the Cauchy distribution. Its tails are so heavy that the variance is infinite and even the mean does not exist, so the condition <math><msup><mi>σ</mi><mn>2</mn></msup><mo>&lt;</mo><mi>∞</mi></math> of the theorem is violated.</p>
  <p>The running mean never settles, and the mean of 1,000 hits is spread exactly as widely as a single hit:</p>
